@@ -1,5 +1,11 @@
 # Student staff portal
 
+School routes (2026-11-27) is an additional reviewer-only staff section at /admin?section=routes.
+It uses the existing shell/client/tenant isolation and prepares company-managed recurring
+assignments for existing ESH Drivers and vehicles. The older Requests and planning view and
+saved pilot records remain available. See [school route assignments](school-route-assignments.md).
+Assignment preparation does not launch daily execution or alter the independent product locks.
+
 Owner approved consolidation on 2026-10-20. Local implementation starts from owner-deployed
 519320b, the GitHub-delivered revert of 510fab1. This is navigation/session consolidation and
 safe load diagnostics, not a fix claimed for the hosted HTTP 401 or a restoration of reverted

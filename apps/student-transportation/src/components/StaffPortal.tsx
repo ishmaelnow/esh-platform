@@ -10,6 +10,7 @@ import { studentRequestError, type StaffSection } from "../lib/staff";
 import { CustomerPortal } from "./CustomerPortal";
 import { EnrollmentPortal } from "./EnrollmentPortal";
 import { FoundationScreen } from "./FoundationScreen";
+import { SchoolRoutesWorkspace } from "./SchoolRoutesWorkspace";
 
 export function StaffPortal({ initialSection = "requests" }: { initialSection?: StaffSection }) {
   const enabled = process.env.NEXT_PUBLIC_STUDENT_ENROLLMENT_ENABLED === "true";
@@ -141,6 +142,7 @@ export function StaffPortal({ initialSection = "requests" }: { initialSection?: 
   const canEnroll = !!(program?.canEnroll || program?.canReview);
   const activeSection =
     (section === "administration" && !program?.canConfigure) ||
+    (section === "routes" && !program?.canReview) ||
     (section === "enrollment" && !canEnroll)
       ? "requests"
       : section;
@@ -256,6 +258,16 @@ export function StaffPortal({ initialSection = "requests" }: { initialSection?: 
                   >
                     Requests and planning
                   </button>
+                  {program?.canReview ? (
+                    <button
+                      aria-current={activeSection === "routes" ? "page" : undefined}
+                      className={activeSection === "routes" ? "" : "secondary"}
+                      disabled={pending}
+                      onClick={() => setSection("routes")}
+                    >
+                      School routes
+                    </button>
+                  ) : null}
                   {canEnroll ? (
                     <button
                       aria-current={activeSection === "enrollment" ? "page" : undefined}
@@ -299,7 +311,12 @@ export function StaffPortal({ initialSection = "requests" }: { initialSection?: 
                     </button>
                   </div>
                 ) : null}
-                {activeSection === "requests" ? (
+                {activeSection === "routes" ? (
+                  <SchoolRoutesWorkspace
+                    key={`${session.user.id}:${tenantId}:${revision}:routes`}
+                    workspace={workspace}
+                  />
+                ) : activeSection === "requests" ? (
                   <CustomerPortal
                     key={`${session.user.id}:${tenantId}:${revision}`}
                     internal

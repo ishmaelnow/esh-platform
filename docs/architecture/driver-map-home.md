@@ -1,5 +1,11 @@
 # Driver map home
 
+School Routes (2026-11-27) adds a drawer entry using the same existing Driver account. It loads
+only when opened, shows company-assigned multi-student journeys and a preference for new school
+assignments. Opting out never releases an existing assignment. Ordinary availability, Preorders,
+ride offers, navigation and payment flows remain unchanged. This first delivery is assignment
+preparation, not daily execution/tracking. See [school routes](school-route-assignments.md).
+
 The approved Rider application is preserved. Driver composes its existing authenticated portal
 and RPCs inside a map-first shell using the Rider navy (#153258), white floating surfaces, rounded
 controls and safe-area layout patterns. The shared RiderHomeMap remains the geographic renderer;

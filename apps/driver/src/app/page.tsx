@@ -15,6 +15,7 @@ import { RatingReminderFocus } from "./RatingReminderFocus";
 import { DriverTripRating } from "./DriverTripRating";
 import { RatingReviews, RatingReview } from "./RatingReview";
 import { DriverPreorders, useDriverPreorders } from "./DriverPreorders";
+import { DriverSchoolRoutes } from "./DriverSchoolRoutes";
 import { DriverApplication } from "./DriverApplication";
 import { DriverFileInput } from "./DriverFileInput";
 import { DriverDocumentView } from "./DriverDocumentView";
@@ -2197,7 +2198,8 @@ export default function DriverHome() {
     availabilityNotice={!dispatchAvailable ? "Dispatch updates unavailable. Open Settings to refresh; existing offers may be out of date." : availabilityMessage} onAvailability={() => void updateAvailability(availability?.requestedStatus === "online" ? "offline" : "online")}
     tripCount={dispatch.trips.length} offerCount={dispatch.offers.length} sharing={Boolean(locationSharing?.sharingEnabled)}
     preorderCount={preorders.error || !preorders.data ? null : preorders.data.assignedCount + preorders.data.newCount}
-    preorders={<DriverPreorders model={preorders} onDispatch={() => goView("dispatch")} />}>
+    preorders={<DriverPreorders model={preorders} onDispatch={() => goView("dispatch")} />}
+    schoolRoutes={activeTab === "school_routes" && supabase && session ? <DriverSchoolRoutes key={`${session.user.id}:${summary.driverProfileId}`} client={supabase} /> : null}>
     {content}
   </DriverShell></TripAttentionProvider> : <main className="shell">{content}</main>;
 }

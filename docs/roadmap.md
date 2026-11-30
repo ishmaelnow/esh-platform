@@ -1,12 +1,44 @@
 # Product and Platform Roadmap
 
+Current priority (2026-11-27): owner-approved company-managed School Routes in existing ESH.
+Receive students -> organize recurring routes -> staff explicitly selects willing existing Driver
+and vehicle -> existing Driver app shows the assignment. Variable group sizes and destination
+schools; assignments persist until manually changed. No district-policy creation or legacy review
+registry prerequisite in this normal flow. Existing intake/maps/reviews are preserved.
+First local increment is assignment preparation with scoped access, immutable revisions and
+Driver opt-in/display. Local SQL,123 distinct unit/API tests across focused runs, env-free Student/
+Driver builds and responsive browser acceptance PASS (2026-11-30). Owner confirmed intended-only
+dry-run and successful application of migration20261127000100. Application source deployment and
+hosted checks are next; do not repeat the migration. Verification checkpoint:
+docs/session-handoff.md. Architecture: architecture/school-route-assignments.md.
+Next delivery: dated execution snapshots, individual student pickup/absence/drop-off, actual
+capacity/cross-service scheduling checks, authorized tracking. Emergency ride-hailing requires an
+explicit staff action and no duplicate student transport. None of these execution features is
+claimed by the first assignment increment. Owner performs migration/Git/deployment commands.
+
+The following 2026-11-26 research direction is historical and superseded by the firsthand model.
+
+Current priority (2026-11-26): real district workflow research before more implementation or tests.
+Owner rejected tedious staff UX and directed us to start from an actual district/company document.
+Ephrata's proposed BlueCap agreement has now been read in full (PDF42–52); clause references,
+source limitations and next owner workflow review are in docs/session-handoff.md. Do not turn one
+example's terms into universal school constraints or invent intake/approval steps. App changes
+remain on hold. The deployed TEST schedule and all saved reviews remain intact.
+
+Retained pilot checkpoint (2026-11-26): UX is an explicit acceptance requirement. Guided planning and
+school-specific rules are Production Ready atd0b834c; owner has saved the first hosted TEST
+schedule draft. Approval/manifests and hosted v2 policy selection remain untested. Do not resume
+manual acceptance until the owner agrees the workflow. Before routine-use acceptance,
+reduce repeated school setup, show only the current task, separate optional resource assignment
+and plan safe server-persisted progress. These UX follow-ups are proposed, not already implemented.
+
 Current priority (2026-11-24): school-owned Student planning constraints, following owner's
 correction that UI simplification alone did not address fixed rules. Local v2 policies configure
 optional base/equipment qualifications, route attendant minimum, loading procedure and whole-term
 versus per-service-date review coverage. Dedicated student needs/capacity/date validity/isolation/
 immutable history remain enforced. Legacy policies retain their interpretation unless explicitly
 revised. Owner confirmed intended-only dry-run and successful application of migration20261122000100.
-Guided request/stops/schedule work remains included; application commit/push/deployment is next.
+Guided request/stops/schedule work is deployed; see the newer hosted acceptance checkpoint above.
 See current handoff and policy acceptance instructions. Older no-migration notes concern layout only.
 
 Current priority (2026-11-21): owner authorized implementation of the simpler Student planning

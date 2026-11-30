@@ -9,11 +9,13 @@ export function StudentRouteMap({
   route,
   accessToken,
   reviewed = false,
+  caption,
 }: {
   stops: StudentStop[];
   route: StudentRoadRoute;
   accessToken: string;
   reviewed?: boolean;
+  caption?: string;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
@@ -83,9 +85,10 @@ export function StudentRouteMap({
       <p>
         Proposed road route: {formatRouteDistance(route.distanceMeters)} ·{" "}
         {formatRouteDuration(route.durationSeconds)}.{" "}
-        {reviewed
-          ? "Reviewed loading points in the explicit plan order. Planning only; transport is not released."
-          : "Stop order follows the request. Loading points need staff approval."}
+        {caption ??
+          (reviewed
+            ? "Reviewed loading points in the explicit plan order. Planning only; transport is not released."
+            : "Stop order follows the request. Loading points need staff approval.")}
       </p>
     </div>
   );

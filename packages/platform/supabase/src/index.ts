@@ -2,6 +2,8 @@ import { createClient } from "@supabase/supabase-js";
 import { getPublicSupabaseConfig } from "@esh-platform/config";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Tables, TablesInsert, TablesUpdate } from "./database.types";
+export { SCHOOL_WEEKDAYS, schoolRouteStops, schoolStopAddress, schoolRouteIssue, readSchoolRoutes } from "./school-routes";
+export type { SchoolRouteStudent, SchoolRouteStop, SchoolRouteDetails, SchoolRoute, SchoolRouteWorkspace } from "./school-routes";
 
 export type { Database, Json, Tables, TablesInsert, TablesUpdate } from "./database.types";
 export { ratingTarget, readRatingLink, readRatingTap, ratingUrl, isRatingNotification } from "./rating-link";

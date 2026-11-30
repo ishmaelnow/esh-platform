@@ -8,7 +8,9 @@ export default async function Page({
   return (
     <StaffPortal
       initialSection={
-        section === "enrollment" || section === "administration" ? section : "requests"
+        section === "enrollment" || section === "administration" || section === "routes"
+          ? section
+          : "requests"
       }
     />
   );

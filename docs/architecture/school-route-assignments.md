@@ -1,0 +1,54 @@
+# Company-managed school routes
+
+Owner-approved direction, 2026-11-27. This supersedes district-administration assumptions for
+the normal company workflow. School transportation is an additional ESH service using existing
+Driver accounts and fleet records. It does not replace ordinary ride-hailing.
+
+## Workflow
+
+Receive the student list, organize recurring morning/return routes, manually select an existing
+willing Driver and vehicle, and show the assignment in the existing Driver app. Student counts
+and destination schools vary. Three students was an example, never a business limit. Customer-
+supplied requirements are recorded as plain operational instructions, not an invented policy.
+
+Assignments persist until staff explicitly changes them. Offline status, opting out of future
+school work and missed availability do not release or automatically replace an assignment.
+No ride offer, automatic matching, fare, payment or dispatch booking is created by saving it.
+
+## First delivery: recurring assignments
+
+Staff School Routes uses existing admitted Student reviewers; ownership alone is not access to
+children's details. Driver access requires their active, verified existing account and exact
+assignment. Driver willingness is an explicit preference for new school assignments. Staff select
+both resources; no sole-option auto-selection. Legacy intake, maps, reviews and planning drafts
+are retained. No district policy, canonical review registry or loading-point attestation is needed
+to create this route.
+
+A route stores students with stable per-route IDs, individual home/school addresses and optional
+requirements, a manually ordered pickup/drop-off list, direction, time zone, date range, weekdays,
+and daily start/end times. Morning and return are separate templates; copying a route provides
+the starting list for its return. Operational instructions are scoped to the assigned company
+and Driver. There is no student Auth account or parent access implied.
+
+Save is explicit and persistent. Immutable route revisions capture actor/time and the complete
+assignment snapshot. Optimistic revision checking prevents overwriting another staff edit;
+client-generated route IDs make unchanged network retries duplicate-safe. Tenant audit contains
+only route/revision/resource IDs and counts, never student names/addresses/instructions.
+
+The first delivery is **assignment preparation**, not daily execution: no boarding, completion,
+live school tracking, automated daily generation, parent disclosure or emergency booking is
+claimed. Assignment display does not certify capacity, school-contract eligibility, physical
+stop safety, or conflict-free availability against ordinary ride-hailing. These must be handled
+before operational release. Do not present an assignment as transport already performed.
+
+## Next: daily execution
+
+Create dated trips from templates with immutable assignment snapshots. Add per-student pickup,
+absence and drop-off events, route progress, actual vehicle capacity and cross-service reservation
+checks, then authorized live tracking. Changing a template must not rewrite historic daily trips.
+Reuse existing navigation/location/notification infrastructure only after checking its scope;
+ordinary two-person booking privacy and payment assumptions cannot simply be reused for children.
+
+Emergency automatic ride-hailing is an explicit future staff action linked to affected daily
+student assignments, preventing duplicate transport. Never automatically move children into the
+ordinary offer pool or assume every ordinary Driver is eligible for that service.

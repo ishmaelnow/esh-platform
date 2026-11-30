@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { RiderHomeMap } from "@esh-platform/maps/client";
 import { AttentionBadge } from "./TripAttention";
 
-export type DriverView = "home" | "profile" | "notifications" | "recent" | "preorders" | "overview" | "dispatch" | "earnings" | "location" | "reputation" | "service_areas" | "documents" | "vehicle";
+export type DriverView = "home" | "profile" | "notifications" | "recent" | "preorders" | "school_routes" | "overview" | "dispatch" | "earnings" | "location" | "reputation" | "service_areas" | "documents" | "vehicle";
 export function DriverIcon({ name }: { name: string }) {
   const paths: Record<string, ReactNode> = {
     menu: <path d="M4 6h16M4 12h16M4 18h16" />,
@@ -25,7 +25,7 @@ export function DriverIcon({ name }: { name: string }) {
 
 export function DriverShell({ view, onView, children, accessToken, loading, center, location, locationNotice, onLocate,
   locationBusy, recenterVersion, rating, totals, online, availabilityKnown, availabilityBusy, onAvailability,
-  availabilityNotice, tripCount, offerCount, sharing, preorders, preorderCount }: {
+  availabilityNotice, tripCount, offerCount, sharing, preorders, preorderCount, schoolRoutes }: {
   view: DriverView; onView: (view: DriverView) => void; children: ReactNode; accessToken?: string | undefined;
   loading: boolean;
   center: { latitude: number; longitude: number } | null;
@@ -35,6 +35,7 @@ export function DriverShell({ view, onView, children, accessToken, loading, cent
   online: boolean; availabilityKnown: boolean; availabilityBusy: boolean; onAvailability: () => void;
   availabilityNotice: string | null; tripCount: number; offerCount: number; sharing: boolean;
   preorders: ReactNode; preorderCount: number | null;
+  schoolRoutes?: ReactNode;
 }) {
   const [drawer, setDrawer] = useState(false);
   const [traffic, setTraffic] = useState(true);
@@ -97,6 +98,9 @@ export function DriverShell({ view, onView, children, accessToken, loading, cent
       <button className="driver-circle driver-page-back" type="button" aria-label="Back to home" onClick={() => onView("home")}><DriverIcon name="back" /></button>
       <h1>Preorders</h1>
       {preorders}
+    </section> : view === "school_routes" ? <section className="driver-page">
+      <header><button className="driver-circle" type="button" aria-label="Back to home" onClick={() => onView("home")}><DriverIcon name="back" /></button><h1>School Routes</h1></header>
+      {schoolRoutes}
     </section> : <section className="driver-page">
       <header><button className="driver-circle" type="button" aria-label="Back to home" onClick={() => onView("home")}><DriverIcon name="back" /></button><h1>{labels[view]}</h1></header>
       {children}
@@ -107,7 +111,7 @@ export function DriverShell({ view, onView, children, accessToken, loading, cent
       <div className="driver-drawer" id="driver-drawer" role="dialog" aria-modal="true" aria-label="Driver menu" ref={panel} onClick={(event) => event.stopPropagation()}>
         <button className="drawer-close" type="button" aria-label="Close driver menu" onClick={closeDrawer}>×</button>
         <nav aria-label="Driver sections">{([
-          ["profile", "Profile", "profile"], ["notifications", "Notifications", "notifications"], ["earnings", "Wallet", "wallet"], ["recent", "Recent orders", "recent"], ["overview", "Settings", "settings"],
+          ["profile", "Profile", "profile"], ["notifications", "Notifications", "notifications"], ["earnings", "Wallet", "wallet"], ["recent", "Recent orders", "recent"], ["school_routes", "School Routes", "car"], ["overview", "Settings", "settings"],
         ] as const).map(([id, label, icon]) => <button type="button" key={id} onClick={() => { window.history.replaceState({ ...window.history.state, driverDrawer: false }, ""); setDrawer(false); onView(id); }}>
           <DriverIcon name={icon} /><strong>{label}</strong>{id === "recent" ? <AttentionBadge kind="support" /> : null}{id === "profile" ? <span className="driver-rating"><span aria-hidden="true">★</span> {rating ?? "—"}</span> : null}
         </button>)}</nav>

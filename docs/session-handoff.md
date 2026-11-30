@@ -1,10 +1,122 @@
 # Session Handoff
 
-Last updated: 2026-11-24
+Last updated: 2026-11-30
 
 ## Current objective and checkpoint
 
+### Current owner direction — company-managed school assignments (2026-11-27)
+
+Owner supplied firsthand operating model and explicitly approved implementation: company receives
+students, organizes routes, manually assigns existing willing ESH Drivers and vehicles. School
+transportation is an added service in ESH; reuse the existing Driver app. Student counts and
+destination schools vary; three was descriptive only. Assignment persists until staff changes it.
+No automatic matching, timed acceptance, silent replacement or automatic emergency fallback.
+Emergency ride-hailing is a future explicit staff action linked to affected daily students.
+District administration/policy creation is NOT this company's role; prior mandatory policy/review
+workflow is not a prerequisite for the new flow. This supersedes the research hold and older
+planning NEXT actions below. Do not resume old manual setup or treat Ephrata as requirements.
+
+First local increment: recurring assignment preparation, not daily execution. New staff School
+routes section in /admin, source-request import or direct variable student entry, individual
+home/school addresses and free-text supplied needs, manual stop order, dates/days/local times,
+explicit Driver/vehicle selection and immutable revisions. Existing Driver app School Routes
+section with opt-in for new work and own assigned route details; opt-out does not unassign.
+Map preview reuses exact-address/routable-point adapter and overlapping provider waypoint chunks,
+without imposing a three-student/shared-school cap. Existing mapping/intake/reviews remain intact.
+No default Driver or vehicle is selected. No old Student product activation lock is relaxed.
+
+Owner confirmed intended-only dry-run and successful application of
+20261127000100_school_route_assignments.sql (Applying migration / Finished supabase db push).
+Database prerequisite is complete; do not reapply. Source deployment remains pending; last
+inspected main/origin was d0b834c. No Git/production/database mutation by Codex. Existing Admin/VPS/config changes and
+untracked work remain preserved. No environment variable, key, Auth architecture or native change.
+Local assignment increment and verification COMPLETE (2026-11-30); not released.
+Actual isolated PostgreSQL checks PASS (variable groups of1/2/4/25, multiple schools, reviewer/Driver/tenant
+isolation, explicit opt-in, sticky assignments, retry/version checks, immutable private revisions,
+privacy-safe audit). Student/shared unit/API tests:51 PASS; Driver/new shared/API run:85 PASS
+(123 distinct tests across both runs). Final env-free Student and Driver production builds PASS.
+Durable browser harness PASS: four distinct destination schools, explicit unselected resources,
+failed-save retained draft/same-key retry, refresh persistence, return copy with no assignment,
+revoked staff clearing, Driver menu/assigned stops, opt-out without unassignment,320/414/1024.
+Complete staff/Driver414px screenshots visually inspected in tmp/school-assignment-evidence.
+Shared Supabase typecheck, Maps build/typecheck, Student lint and scoped source lint PASS.
+Pre-existing Supabase dynamic-dependency and Next ESLint warnings remain nonfatal.
+Full Driver lint sees pre-existing generated native/public JS project-service errors; scope checks
+to source rather than modifying native/generated files. No hosted/real-account acceptance yet.
+The disposable browser harness copies no env/native configuration (only Driver's imported public
+launcher PNG), uses explicit dummy process env and intercepted fixtures, refuses occupied ports
+and stops only its owned servers. Earlier failed-test servers were identified and stopped; do
+not reuse an old listener as evidence. Final harness passes cleanly. No production traffic.
+
+Architecture: docs/architecture/school-route-assignments.md.
+Manual acceptance: docs/operations/school-route-assignments-manual-test.md.
+NEXT owner scoped source staging/commit/push through GitHub, Student+Driver Ready, then bounded
+manual assignment check. Database migration is already owner-applied; no repeat dry-run/push needed.
+Then daily trip snapshots,
+per-student pickup/absence/drop-off, capacity/cross-service reservations and restricted tracking.
+These execution features and emergency bookings are NOT implemented by the assignment increment.
+Do not claim automatic capacity/compliance/calendar/ride-hailing conflict checks on these routes.
+Legacy saved December draft/point/student/resource reviews below remain intact, not migrated or
+deleted. Product-specific sign-in email branding remains a separate pending request.
+
+### Historical research direction — superseded by owner's operating model
+
+Owner rejected the current staff UX as tedious and explicitly stopped further implementation/
+manual testing pending an agreed workflow. Start with an actual district/company requirement;
+do not invent school procedures or substitute our configurable form for customer requirements.
+Latest GO authorizes completing this source review and responsibility/workflow map, not runtime
+implementation. No new runtime/schema/deployment changes authorized by the research request. Preserve the saved
+draft and reviews below; historical NEXT preview/test instructions are suspended.
+
+Research found Ephrata Area School District June1,2026 Committee of the Whole packet, including
+a proposed BlueCap specialized-van transportation agreement. Official board archive:
+https://www.easdpa.org/documents/school-board/466123
+Packet: https://files-backend.assets.thrillshare.com/documents/asset/uploaded_file/3879/Easd/5cf938be-c5d3-4c0f-803b-7d66fa4f0888/EASD_CotW_Agenda_June2026.pdf?disposition=inline
+FULL ATTACHMENT REVIEW completed: public PDF downloaded; native Windows PDF/OCR read all11
+BlueCap pages, PDF42–52 / printed1–11, clauses1–68. Images42/43/44/51 visually checked. Ignored
+source/text/image evidence and read-only OCR helper: tmp/district-workflow-research/. Scanned
+attachments omitted by web text extraction are now read; that earlier limitation is resolved.
+Document remains a proposed/unsigned example, not proven executed/current. Clauses10 and13 have
+inconsistent years (2026–2027 pricing vs June30,2026 expiry); do not silently repair them.
+Source references for the responsibility map: clauses1–3,5,8–9,11,15–39,50,62. Grouping these
+duties into stages is our analysis, not a district-provided flowchart. Intake medium, exact
+exchange template and operational acceptance steps are not established; do not invent them.
+NEXT review the resulting district-assignment workflow with owner before any screen/schema
+proposal. Keep customer-defined requirements distinct from contractor execution and app features.
+No further speculative forms or code; manual pilot remains stopped and all saved work retained.
+
 ### Current direction — school-specific planning constraints (2026-11-24)
+
+HOSTED GUIDED ACCEPTANCE checkpoint (2026-11-26): owner is signed into /admin as
+ishmaelkosh@gmail.com, ESH Education, with the existing December12 three-student request selected.
+Step1 found AA / TESTING FORM PROXIMITY (wheelchair lift), BB / TEST BB 1 (booster seat),
+CC / AGAIN TESTING CC (dedicated attendant), all valid2026-11-17..2027-11-17. Owner reached Step2,
+so explicit identity confirmations passed. All FOUR loading-point reviews are now shown at their
+correct stops: AA / RETESTING revision1 (curb, valid2026-11-17..2027-11-17); BB / TEST BB PICKUP,
+CC / CC TEST LABEL, School / SCHOOL POINT TESTING, each revision1 active, curb, valid2026-11-26..
+2027-11-17. Notes are explicitly TEST-only. These saves certify software behavior, not site safety.
+Do not recreate any identity or point. TEST ACCESSIBLE VAN review is shown valid2026-11-11..
+2027-06-06; actual capacity/credential compatibility remains uninspected. Policy TESTING TODAY
+still revision1 legacy; no hosted v2 policy revision/selection has been tested yet.
+
+SCHEDULE DRAFT SAVE now owner-confirmed: selected saved draft displays inbound, America/New_York,
+term2026-11-26..2027-11-17, service window07:00..18:00, State:draft. Schedule name/id/revision,
+weekdays, chosen policy/resource bindings and calendar exceptions were not provided. Do not invent
+them or replace the owner's term with earlier suggested test dates. This window permits11 hours;
+it is not a claim of actual student travel duration. Confirm the intended drop-off deadline before
+approval. Known vehicle review ends2027-06-06, before the saved term ends: whole-term approval may
+need revised evidence or an explicitly chosen per-service-date school policy; do not weaken dates
+or silently change existing reviews. No hosted v2 policy selection/approval/manifests accepted yet.
+NEXT Preview reviewed route on this saved draft. Do not use the lower intake Show proposed road
+route or daily manifest actions yet; manifests require planning approval. Keep one action per reply.
+
+OWNER UX REQUIREMENT reinforced: UX is key, not a cosmetic follow-up. Current internal screen
+still exposes too much setup/register/manifest/history content at once. Recommended follow-up:
+school defaults for time zone/calendar/policy/buffer, concise schedule entry, optional separate
+resource assignment before approval, and genuine server-saved progress surviving refresh. These
+are recommendations, NOT implemented capabilities or permission to change schema now. Partial
+draft persistence needs an explicit safe backend contract, not a browser child-data cache. Do not
+call the present pilot UX ready for routine use. Preserve completed test data; never repeat setup.
 
 Owner clarified that the real issue is fixed constraints; different schools need different rules.
 GO authorized correcting the policy model before pushing the guided screens. Local v2 policies now
@@ -20,7 +132,9 @@ contains the new fields. No existing records rewritten, Auth/env/roles/RLS or op
 
 Owner confirmed intended-only dry-run and successful remote application of
 20261122000100_student_school_policy_rules.sql (Finished supabase db push). Do not reapply it.
-Application commit/push/deployment remains pending. It replaces policy save/snapshot/daily generation logic, with a private
+Owner committed/pushed the app as d0b834c and supplied Vercel Production Ready for both
+esh-platform-student-transportation and transport-platform-admin. Hosted acceptance is next.
+The migration replaces policy save/snapshot/daily generation logic, with a private
 date-scoped snapshot helper denied to PUBLIC/anon/authenticated/service_role. Whole-term behavior
 remains for legacy/default policies. Per-date policies check the next upcoming included school day
 for planning and every generated manifest date separately; an uncovered date rolls the batch back.
@@ -71,12 +185,14 @@ production dry-run/push was run by Codex. Narrow layouts and existing native rol
 Existing Supabase realtime/Next ESLint build warnings only.
 Ignored local runner/evidence: tmp/student-policy-diagnostics; no secrets/populated env copied.
 
-Release: main/origin remain fc7e339 pending owner commit/push. Preserve unrelated Admin/VPS/local
+Release: main/origin are d0b834c, feat(student): add school-specific policies and guided route planning.
+Owner push succeeded; Student and Admin Production Ready at d0b834c are owner-confirmed. Preserve unrelated Admin/VPS/local
 config edits, untracked scripts, snippets and stash. Owner performs explicit per-file staging and
-GitHub-triggered deployment. NEXT explicit per-file Git release for the combined guided flow and
-school-specific policies, then verify Student Vercel Ready at the new commit and perform ONE
-guided acceptance of the existing December request. No further database push is needed for this release.
-Actual RETESTING stop binding and real saved-resource qualification compatibility remain unverified;
+GitHub-triggered deployment. NEXT one-step-at-a-time guided acceptance of the existing December
+request. First open https://school.eshapp.com/admin and use admitted staff ishmaelkosh@gmail.com;
+if already signed in as that account, keep the session. Confirm Staff portal / ESH Education before
+moving to request selection. Do not recreate saved records. No further database push is needed.
+RETESTING is now confirmed at AA's pickup; real saved-resource qualification compatibility remains unverified;
 do not claim hosted schedule approval or manifest acceptance. Sign-in email product branding is a
 separate requested follow-up, not implemented here. See the new guided manual-test section.
 

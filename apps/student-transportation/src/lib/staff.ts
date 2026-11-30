@@ -1,7 +1,7 @@
 import type { PlatformSupabaseClient, SupabaseAuthSession } from "@esh-platform/supabase";
 import type { EnrollmentContext } from "./enrollment";
 
-export type StaffSection = "requests" | "enrollment" | "administration";
+export type StaffSection = "requests" | "routes" | "enrollment" | "administration";
 export type StaffWorkspace = {
   client: PlatformSupabaseClient;
   session: SupabaseAuthSession;

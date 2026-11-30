@@ -1,5 +1,11 @@
 # Student internal review and recurring planning
 
+2026-11-27 owner direction supersedes this as the normal company workflow. The company receives
+students and manually assigns school routes to existing willing ESH Drivers and fleet vehicles.
+Use [company-managed school routes](school-route-assignments.md). This document describes the
+retained legacy planning pilot, not prerequisites for the new School routes section. Existing
+reviews/drafts are preserved; no activation or execution is implied by the new assignment work.
+
 Status: guided flow and school-specific policies implemented/tested locally; owner confirmed
 application of the policy migration after intended-only dry-run. Application deployment and hosted
 acceptance remain pending. Original planning migration is also already applied.

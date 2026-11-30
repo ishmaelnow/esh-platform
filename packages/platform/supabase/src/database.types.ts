@@ -2669,6 +2669,10 @@ export type Database = {
       manage_my_trip_share: { Args: { booking_value: string; action_value: string; hash_value?: string }; Returns: Json }
       read_shared_trip: { Args: { hash_value: string }; Returns: Json }
       my_driver_preorders: { Args: Record<PropertyKey, never>; Returns: Json }
+      school_route_workspace: { Args: { t: string }; Returns: Json }
+      save_school_route: { Args: { t: string; r: string; expected_revision: number; data_value: Json; state_value: string; driver_value: string | null; vehicle_value: string | null; request_value: string }; Returns: number }
+      my_driver_school_routes: { Args: Record<PropertyKey, never>; Returns: Json }
+      set_my_school_route_willingness: { Args: { enabled_value: boolean }; Returns: boolean }
       set_my_driver_preorder_settings: { Args: { enabled_value: boolean }; Returns: boolean }
       reserve_my_driver_preorder: { Args: { booking_value: string }; Returns: string }
       release_my_driver_preorder: { Args: { booking_value: string }; Returns: boolean }
