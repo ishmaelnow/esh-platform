@@ -38,6 +38,13 @@ membership. Customer intake retains its existing Search button and optional load
 Selecting a suggestion fills the original field and persists through the existing route save;
 it is not a stop approval or trusted coordinate claim. No new provider, secret or database change.
 
+Saved route maps open directly within their own card, with local loading/error/retry feedback.
+Read-only previews do not use the route-save status or change saved students/assignments. Requests
+abort on unmount/revision change, malformed geometry is rejected before rendering, and missing
+configuration is explicit. Server diagnostics identify an unresolved stop by position or a lookup/
+directions outage using fixed messages, never raw provider errors or child information. Actual
+hosted provider failures still require their response evidence; fixture rendering is not that proof.
+
 Save is explicit and persistent. Immutable route revisions capture actor/time and the complete
 assignment snapshot. Optimistic revision checking prevents overwriting another staff edit;
 client-generated route IDs make unchanged network retries duplicate-safe. Tenant audit contains

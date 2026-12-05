@@ -159,6 +159,48 @@ async function main() {
       allowed = true;
     let searchFailed = false,
       slowStarted = false;
+    let mapRequests = 0,
+      releaseMap;
+    await context.route("https://api.mapbox.com/**", (r) =>
+      r.fulfill({ json: { version: 8, sources: {}, layers: [] } }),
+    );
+    await context.route("https://events.mapbox.com/**", (r) => r.fulfill({ json: {} }));
+    await context.route("http://127.0.0.1:3027/api/school-routes/preview", async (r) => {
+      const attempt = ++mapRequests;
+      const body = r.request().postDataJSON();
+      assert.equal(body.routeId, routes[0].route_id);
+      if (attempt === 1) {
+        await new Promise((resolve) => {
+          releaseMap = resolve;
+        });
+        return r.fulfill({
+          status: 503,
+          json: { message: "Address lookup unavailable for stop 2. Try again." },
+        });
+      }
+      if (attempt === 2) return r.fulfill({ json: { stops: [] } });
+      const stops = routes[0].details.stops.map((stop, i) => {
+        const student = routes[0].details.students.find((s) => s.id === stop.studentId);
+        return {
+          address: stop.kind === "pickup" ? student.home : student.school,
+          latitude: 40 + i / 1000,
+          longitude: -75 - i / 1000,
+        };
+      });
+      return r.fulfill({
+        json: {
+          stops,
+          route: {
+            geometry: {
+              type: "LineString",
+              coordinates: stops.map((s) => [s.longitude, s.latitude]),
+            },
+            distanceMeters: 1000,
+            durationSeconds: 100,
+          },
+        },
+      });
+    });
     await context.route("http://127.0.0.1:3027/api/geography", async (r) => {
       const body = r.request().postDataJSON();
       assert.equal(body.action, "route-search");
@@ -305,6 +347,33 @@ async function main() {
     await expect(page.getByLabel("Home pickup address", { exact: true }).first()).toHaveValue(
       "6434 Buist Avenue, Philadelphia, PA 19142",
     );
+    const savedCard = page
+      .locator("article")
+      .filter({ has: page.getByRole("heading", { name: "TEST FLEXIBLE ROUTE", exact: true }) });
+    await savedCard.getByRole("button", { name: "Show route map", exact: true }).click();
+    const mapPanel = savedCard.getByRole("region", {
+      name: "TEST FLEXIBLE ROUTE map preview",
+      exact: true,
+    });
+    await expect(mapPanel.getByRole("status")).toHaveText("Loading route map…");
+    await expect.poll(() => typeof releaseMap).toBe("function");
+    releaseMap();
+    await expect(mapPanel.getByRole("alert")).toContainText(
+      "Address lookup unavailable for stop 2. Try again.",
+    );
+    await expect(mapPanel.getByRole("alert")).toBeVisible();
+    assert.equal(routes.length, 1);
+    await savedCard.getByRole("button", { name: "Retry route map", exact: true }).click();
+    await expect(mapPanel.getByRole("alert")).toContainText(
+      "Map preview unavailable. Please retry.",
+    );
+    await savedCard.getByRole("button", { name: "Retry route map", exact: true }).click();
+    await expect(mapPanel.locator(".student-route-preview")).toBeVisible();
+    await expect(mapPanel).toContainText("Proposed road route:");
+    assert.equal(mapRequests, 3);
+    const mapEvidence = path.join(root, "tmp/school-assignment-evidence");
+    fs.mkdirSync(mapEvidence, { recursive: true });
+    await savedCard.screenshot({ path: path.join(mapEvidence, "inline-route-map-414.png") });
     await page
       .getByLabel("Home pickup address", { exact: true })
       .first()
@@ -335,7 +404,7 @@ async function main() {
     await expect(page.getByText("TEST FLEXIBLE ROUTE", { exact: true })).toHaveCount(0);
     assert.deepEqual(errors, []);
     console.log(
-      "PASS: reused home/school typeahead, keyboard/mouse selection, provider retry/stale protection, field isolation, saved/reopened address text, four schools, manual resources, save retry, return copy and responsive staff layouts.",
+      "PASS: inline map loading/error/retry with editor open, malformed-map rejection, saved-card map placement; address typeahead, isolation, save retry, return copy and responsive staff layouts.",
     );
     const driverContext = await browser.newContext({
       viewport: { width: 414, height: 896 },

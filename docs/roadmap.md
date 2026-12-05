@@ -1,11 +1,17 @@
 # Product and Platform Roadmap
 
+Current correction (2026-12-05): owner sees saved TEST SCHOOL ROUTE DEC with2 synthetic students,
+but map action has no visible result. Local inline card preview/loading/error/retry and safe
+stage diagnostics implemented;9 focused tests, browser regressions, Student lint/types and both
+env-free builds PASS. Owner source release is next, then retry the SAME route. Actual hosted
+provider failure cause remains unconfirmed. No new migration or data recreation. See handoff.
+
 Immediate correction (2026-12-01): owner paused hosted assignment tests until School Routes uses
 the existing address finder at initial entry. Local follow-up reuses the Student picker/API with
 automatic home/school suggestions and existing save contract, not a future rebuild.61 focused
 unit/API tests, Student lint/types, env-free Student/Driver builds, expanded assignment browser
 and original customer-browser regressions PASS. Owner source release is next; no new migration,
-provider, keys or Driver changes. See handoff.
+provider, keys or Driver changes. Owner pushed it as fc9f01f; current map correction is above.
 
 Current priority (2026-11-27): owner-approved company-managed School Routes in existing ESH.
 Receive students -> organize recurring routes -> staff explicitly selects willing existing Driver

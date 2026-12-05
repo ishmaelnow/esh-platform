@@ -46,7 +46,10 @@ Record each numbered step as PASS / FAIL / NOT RUN and retain the route name and
 6. Driver: Refresh school routes. Confirm route, assigned vehicle, recurring times, all student
    pickup/drop-off stops and supplied instructions. Turn willingness off. The existing route
    MUST remain; only new assignment eligibility changes. Reload and confirm both persist.
-7. Staff: optional Show route map on saved route. It uses the saved stop order and precise street
+7. Staff: optional Show route map on saved route. Loading and then the map or a visible error must
+   appear directly under that card's button, even with the editor open. Retry route map must retry
+   without changing/recreating the saved route. Record exact error text if it fails; stop number
+   corresponds to the saved Stop order. It uses the saved stop order and precise street
    address resolution, not automatic optimization or a declaration of physical stop safety.
    Check Copy for return journey: copied students, return direction, draft state, no resource
    auto-assignment. Set actual afternoon times before saving a separate return template.
@@ -55,6 +58,11 @@ Record each numbered step as PASS / FAIL / NOT RUN and retain the route name and
    bookings, payment or notifications are created by this test.
 
 ## Additional acceptance checks
+
+Current owner checkpoint (2026-12-05): existing TEST SCHOOL ROUTE DEC card is draft,2 students,
+2026-12-04..15,07:00..08:30,America/New_York. Saved-card visibility confirmed; map display did
+not show a result. Release the local inline-preview/error correction before retrying that same
+card. Do not repeat student entry or claim the live provider failure is already diagnosed.
 
 - Saved route: edit and save a small TEST instruction change; refresh and confirm both assignment
   and change persist. Do not select Draft merely to edit an assigned route.

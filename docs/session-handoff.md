@@ -1,8 +1,37 @@
 # Session Handoff
 
-Last updated: 2026-12-01
+Last updated: 2026-12-05
 
 ## Current objective and checkpoint
+
+### Current hosted test observation — saved route / map visibility (2026-12-05)
+
+Owner pushed address-finder correction as fc9f01f; local Git confirms main at that commit.
+Owner confirmed the actual saved card: TEST SCHOOL ROUTE DEC, draft,2 students,Homes to schools,
+2026-12-04..15,07:00..08:30,America/New_York; Edit/Copy/Show route map buttons present. Save/card
+visibility is owner-confirmed; full-reload persistence and hosted map response are not separately
+confirmed. Do not recreate the students or route. No exact provider error/HTTP response supplied.
+Source finding: preview rendered below the entire saved list and errors used the editor/global
+message location. This was a definite visibility flaw, not a proven cause of the hosted provider
+failure. The earlier browser harness had never clicked Show route map; API fixtures were not E2E.
+
+LOCAL correction completed: SchoolRouteMapPreview renders loading/map/errors/retry directly inside
+the selected saved card and scrolls that panel into view, including with editor open. Independent
+read-only request state avoids misleading Saving feedback. Abort/timeout/revision/unmount handling
+clears stale geometry; missing map config and malformed successful responses fail visibly. Fixed
+safe messages preserve distinctions between auth, unavailable address lookup, imprecise stopN and
+directions outage; never echo provider payloads/tokens/student text. No criteria weakened, no
+coordinates fabricated, no saved route/student/assignment/DB/env/native changes.
+New route-map helper/tests and preview API checks:9 tests PASS. Student lint/types and env-free
+Student/Driver builds PASS. Expanded browser PASS: inline loading, error with editor open, retry,
+malformed-success rejection, successful map/summary inside card, plus existing address/assignment/
+Driver regressions and320/414/1024 layouts.414px card screenshot visually inspected at
+tmp/school-assignment-evidence/inline-route-map-414.png. Basemap/provider fixtures only; this is
+not a live-provider pass or diagnosis of the owner's address/Mapbox configuration.
+NEXT owner scoped release of this map-display/diagnostic correction, then test Show route map on
+the EXISTING TEST SCHOOL ROUTE DEC. If it still fails, use its now-visible fixed error to isolate
+the actual stage; do not assume billing, bad addresses or keys without evidence. No DB push.
+No Git/production mutation by Codex; preserve unrelated Admin/VPS/config changes.
 
 ### Current patch — reuse existing address finder before hosted tests (2026-12-01)
 
@@ -29,8 +58,8 @@ Search buttons/selected addresses/loading instructions, requirements, road previ
 same-key submission/reload/withdrawal and revoked clearing. No production accounts/mail/provider
 traffic. Shared component reuse did not replace the existing customer flow.
 No Git/hosted/DB action by Codex. Keep current owner TEST data and unrelated Admin/VPS changes.
-NEXT owner scoped source release of this verified correction, then resume the assignment
-manual test using address suggestions. Do not repeat the already-applied assignment migration.
+Owner subsequently pushed this address correction as fc9f01f. Current work is the map-preview
+checkpoint above; do not repeat this source release or the already-applied assignment migration.
 
 ### Current owner direction — company-managed school assignments (2026-11-27)
 

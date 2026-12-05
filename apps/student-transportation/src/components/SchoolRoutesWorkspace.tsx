@@ -11,12 +11,11 @@ import {
   type SchoolRouteWorkspace,
   type Json,
 } from "@esh-platform/supabase";
-import { StudentRouteMap } from "@esh-platform/maps/client";
-import type { StudentStop, StudentRoadRoute } from "@esh-platform/maps";
 import type { StaffWorkspace } from "../lib/staff";
 import { readRequestStudents } from "../lib/customer";
 import { ACCOMMODATIONS } from "../lib/geography";
 import { AddressPicker } from "./GeographicRequest";
+import { SchoolRouteMapPreview } from "./SchoolRouteMapPreview";
 
 type Request = {
   request_id: string;
@@ -48,9 +47,6 @@ export function SchoolRoutesWorkspace({ workspace }: { workspace: StaffWorkspace
   const [state, setState] = useState<SchoolRoute["state"]>("draft");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const [preview, setPreview] = useState<{ stops: StudentStop[]; route: StudentRoadRoute } | null>(
-    null,
-  );
   const generation = useRef(0),
     mutation = useRef(false);
   const newId = useRef("");
@@ -63,7 +59,6 @@ export function SchoolRoutesWorkspace({ workspace }: { workspace: StaffWorkspace
       setData(null);
       if (result.status === 401 || result.status === 403) {
         setDetails(null);
-        setPreview(null);
       }
       throw Error("School routes could not load. Check staff access and retry.");
     }
@@ -129,11 +124,9 @@ export function SchoolRoutesWorkspace({ workspace }: { workspace: StaffWorkspace
     setVehicle(copy ? "" : (value?.vehicle_id ?? ""));
     setState(copy ? "draft" : (value?.state ?? "draft"));
     setMessage("");
-    setPreview(null);
   }
   const update = (patch: Partial<SchoolRouteDetails>) => {
     setDetails((d) => (d ? { ...d, ...patch } : d));
-    setPreview(null);
   };
   const issue = details ? schoolRouteIssue(details) : null;
   const missingResource = state === "assigned" && (!driver || !vehicle);
@@ -560,7 +553,6 @@ export function SchoolRoutesWorkspace({ workspace }: { workspace: StaffWorkspace
                 onClick={() => {
                   setDetails(null);
                   setRoute(null);
-                  setPreview(null);
                   setMessage("");
                 }}
               >
@@ -606,39 +598,8 @@ export function SchoolRoutesWorkspace({ workspace }: { workspace: StaffWorkspace
                   <button className="secondary" disabled={busy} onClick={() => edit(r, true)}>
                     Copy for return journey
                   </button>
-                  <button
-                    className="secondary"
-                    disabled={busy}
-                    onClick={() =>
-                      void run(async () => {
-                        setPreview(null);
-                        const auth = await client.auth.getSession();
-                        if (!auth.data.session) throw Error("Sign in again.");
-                        const response = await fetch("/api/school-routes/preview", {
-                          method: "POST",
-                          headers: {
-                            "Content-Type": "application/json",
-                            Authorization: `Bearer ${auth.data.session.access_token}`,
-                          },
-                          body: JSON.stringify({ tenantId, routeId: r.route_id }),
-                        });
-                        if (!response.ok)
-                          throw Error(
-                            "Map preview unavailable. Check the saved addresses and retry.",
-                          );
-                        setPreview(
-                          (await response.json()) as {
-                            stops: StudentStop[];
-                            route: StudentRoadRoute;
-                          },
-                        );
-                        setMessage(`Map preview: ${r.details.name}`);
-                      })
-                    }
-                  >
-                    Show route map
-                  </button>
                 </div>
+                <SchoolRouteMapPreview client={client} route={r} disabled={busy} />
               </article>
             ))
           )}
@@ -646,14 +607,6 @@ export function SchoolRoutesWorkspace({ workspace }: { workspace: StaffWorkspace
       ) : (
         <p role="status">{message || "Loading school routes…"}</p>
       )}
-      {preview && process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN ? (
-        <StudentRouteMap
-          stops={preview.stops}
-          route={preview.route}
-          accessToken={process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN}
-          caption="Proposed journey in your saved stop order. Map coordinates are navigation suggestions, not a physical stop inspection."
-        />
-      ) : null}
     </section>
   );
 }

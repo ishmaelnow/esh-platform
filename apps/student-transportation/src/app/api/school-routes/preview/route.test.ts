@@ -119,7 +119,22 @@ describe("company school route map", () => {
   it("reports provider failure without returning private error text", async () => {
     mocks.fetch.mockRejectedValue(Error("PRIVATE KEY OR PROVIDER DETAIL"));
     const result = await POST(request());
-    expect(result.status).toBe(400);
+    expect(result.status).toBe(503);
     expect(await result.text()).not.toContain("PRIVATE");
+  });
+  it("identifies the stop with no precise address without exposing student data", async () => {
+    mocks.fetch.mockResolvedValueOnce(Response.json({ features: [] }));
+    const response = await POST(request());
+    expect(response.status).toBe(422);
+    expect(await response.json()).toEqual({
+      message:
+        "No precise street address was found for stop 1. Edit that address and select a suggestion.",
+    });
+  });
+  it("distinguishes a directions outage from an address failure", async () => {
+    mocks.road.mockRejectedValue(Error("PRIVATE PROVIDER FAILURE"));
+    const response = await POST(request());
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ message: "Road routing unavailable. Please retry." });
   });
 });

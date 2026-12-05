@@ -14,6 +14,14 @@ import {
 import { uuid } from "../../../../lib/geography";
 const reply = (value: object, status = 200) =>
   NextResponse.json(value, { status, headers: { "Cache-Control": "no-store" } });
+class PreviewFailure extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
 export async function POST(request: Request) {
   if (process.env.NEXT_PUBLIC_STUDENT_ENROLLMENT_ENABLED !== "true")
     return reply({ message: "School routes unavailable." }, 503);
@@ -51,7 +59,7 @@ export async function POST(request: Request) {
     const signal = AbortSignal.timeout(45000),
       cache = new Map<string, StudentStop>();
     const stops: StudentStop[] = [];
-    for (const stop of route.details.stops) {
+    for (const [index, stop] of route.details.stops.entries()) {
       const { address } = schoolStopAddress(route.details, stop);
       let point = cache.get(address);
       if (!point) {
@@ -65,25 +73,57 @@ export async function POST(request: Request) {
           limit: "1",
           permanent: "true",
         }).forEach(([k, v]) => url.searchParams.set(k, v));
-        const response = await fetch(url, {
-          cache: "no-store",
-          signal,
-          headers: { Referer: origin },
-        });
-        if (!response.ok) throw Error("Mapping unavailable");
+        let response: Response;
+        try {
+          response = await fetch(url, {
+            cache: "no-store",
+            signal,
+            headers: { Referer: origin },
+          });
+        } catch {
+          throw new PreviewFailure(
+            `Address lookup unavailable for stop ${index + 1}. Try again.`,
+            503,
+          );
+        }
+        if (!response.ok)
+          throw new PreviewFailure(
+            `Address lookup unavailable for stop ${index + 1}. Try again.`,
+            503,
+          );
         const data = (await response.json()) as {
           features?: { geometry?: { coordinates?: number[] } }[];
         };
         const [longitude, latitude] = data.features?.[0]?.geometry?.coordinates ?? [];
-        if (!validCoordinates(latitude, longitude)) throw Error("Address unavailable");
-        point = await resolveStudentStop(
-          address,
-          { latitude, longitude: longitude! },
-          "",
-          token,
-          signal,
-          origin,
-        );
+        if (!validCoordinates(latitude, longitude))
+          throw new PreviewFailure(
+            `No precise street address was found for stop ${index + 1}. Edit that address and select a suggestion.`,
+            422,
+          );
+        try {
+          point = await resolveStudentStop(
+            address,
+            { latitude, longitude: longitude! },
+            "",
+            token,
+            signal,
+            origin,
+          );
+        } catch (error) {
+          if (
+            error instanceof Error &&
+            error.message ===
+              "Select a precise street address; broad or uncertain locations cannot be used"
+          )
+            throw new PreviewFailure(
+              `No precise street address was found for stop ${index + 1}. Edit that address and select a suggestion.`,
+              422,
+            );
+          throw new PreviewFailure(
+            `Address lookup unavailable for stop ${index + 1}. Try again.`,
+            503,
+          );
+        }
         cache.set(address, point);
       }
       stops.push(point);
@@ -95,7 +135,20 @@ export async function POST(request: Request) {
       durationSeconds: 0,
     };
     for (let i = 0; i < stops.length - 1; i += 20) {
-      const part = await studentRoadRoute(stops.slice(i, i + 21), token, signal, origin);
+      let part: StudentRoadRoute;
+      try {
+        part = await studentRoadRoute(stops.slice(i, i + 21), token, signal, origin);
+      } catch (error) {
+        if (
+          error instanceof Error &&
+          error.message === "No road route sufficiently close to the selected stops"
+        )
+          throw new PreviewFailure(
+            "No driving route was found for these stops. Review their street addresses.",
+            422,
+          );
+        throw new PreviewFailure("Road routing unavailable. Please retry.", 503);
+      }
       combined.geometry.coordinates.push(
         ...(i ? part.geometry.coordinates.slice(1) : part.geometry.coordinates),
       );
@@ -103,7 +156,8 @@ export async function POST(request: Request) {
       combined.durationSeconds += part.durationSeconds;
     }
     return reply({ stops, route: combined });
-  } catch {
+  } catch (error) {
+    if (error instanceof PreviewFailure) return reply({ message: error.message }, error.status);
     return reply(
       { message: "Map preview unavailable. Check saved street addresses and retry." },
       400,
