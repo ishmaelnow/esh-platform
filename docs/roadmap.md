@@ -1,5 +1,12 @@
 # Product and Platform Roadmap
 
+Immediate correction (2026-12-01): owner paused hosted assignment tests until School Routes uses
+the existing address finder at initial entry. Local follow-up reuses the Student picker/API with
+automatic home/school suggestions and existing save contract, not a future rebuild.61 focused
+unit/API tests, Student lint/types, env-free Student/Driver builds, expanded assignment browser
+and original customer-browser regressions PASS. Owner source release is next; no new migration,
+provider, keys or Driver changes. See handoff.
+
 Current priority (2026-11-27): owner-approved company-managed School Routes in existing ESH.
 Receive students -> organize recurring routes -> staff explicitly selects willing existing Driver
 and vehicle -> existing Driver app shows the assignment. Variable group sizes and destination
@@ -9,7 +16,8 @@ First local increment is assignment preparation with scoped access, immutable re
 Driver opt-in/display. Local SQL,123 distinct unit/API tests across focused runs, env-free Student/
 Driver builds and responsive browser acceptance PASS (2026-11-30). Owner confirmed intended-only
 dry-run and successful application of migration20261127000100. Application source deployment and
-hosted checks are next; do not repeat the migration. Verification checkpoint:
+hosted checks are next; do not repeat the migration. Git now confirms main/origin f48368a;
+Student+Driver Production Ready and hosted assignment acceptance remain unconfirmed. Verification checkpoint:
 docs/session-handoff.md. Architecture: architecture/school-route-assignments.md.
 Next delivery: dated execution snapshots, individual student pickup/absence/drop-off, actual
 capacity/cross-service scheduling checks, authorized tracking. Emergency ride-hailing requires an

@@ -79,17 +79,30 @@ export async function POST(request: Request) {
       const route = await studentRoadRoute(stops, token, AbortSignal.timeout(12000), origin);
       return reply({ stops, route });
     }
-    if (!uuid(body.tenantId) || !uuid(body.customerId))
+    const routeSearch = body.action === "route-search";
+    if (!uuid(body.tenantId) || (!routeSearch && !uuid(body.customerId)))
       return reply({ message: "Choose your customer account." }, 400);
-    const access = await client.rpc("has_student_customer_access", {
-      target_tenant_id: body.tenantId,
-      target_customer_id: body.customerId,
-    });
+    const access = routeSearch
+      ? await client.rpc("has_student_enrollment_access", {
+          target_tenant_id: body.tenantId,
+          purpose: "reviewer",
+        })
+      : await client.rpc("has_student_customer_access", {
+          target_tenant_id: body.tenantId,
+          target_customer_id: body.customerId as string,
+        });
     if (access.error || access.data !== true)
-      return reply({ message: "Customer access unavailable. Refresh your account." }, 403);
+      return reply(
+        {
+          message: routeSearch
+            ? "Staff access unavailable. Refresh your account."
+            : "Customer access unavailable. Refresh your account.",
+        },
+        403,
+      );
     const token = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
     if (!token) return reply({ message: "Mapping is temporarily unavailable." }, 503);
-    if (body.action === "search") {
+    if (body.action === "search" || routeSearch) {
       if (typeof body.query !== "string" || body.query.trim().length < 3 || body.query.length > 400)
         return reply({ message: "Enter a complete street address." }, 400);
       const url = new URL("https://api.mapbox.com/search/geocode/v6/forward");

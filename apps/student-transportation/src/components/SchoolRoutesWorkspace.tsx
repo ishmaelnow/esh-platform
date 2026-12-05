@@ -16,6 +16,7 @@ import type { StudentStop, StudentRoadRoute } from "@esh-platform/maps";
 import type { StaffWorkspace } from "../lib/staff";
 import { readRequestStudents } from "../lib/customer";
 import { ACCOMMODATIONS } from "../lib/geography";
+import { AddressPicker } from "./GeographicRequest";
 
 type Request = {
   request_id: string;
@@ -201,6 +202,7 @@ export function SchoolRoutesWorkspace({ workspace }: { workspace: StaffWorkspace
       </div>
       {details ? (
         <form
+          key={newId.current}
           onSubmit={(e) => {
             e.preventDefault();
             void save();
@@ -339,18 +341,11 @@ export function SchoolRoutesWorkspace({ workspace }: { workspace: StaffWorkspace
             {details.students.map((s, index) => (
               <div className="notice" key={s.id}>
                 <h4>Student {index + 1}</h4>
-                {(
-                  [
-                    ["name", "Student name", 120],
-                    ["home", "Home pickup address", 400],
-                    ["school", "School address", 400],
-                    ["requirements", "Transportation needs or instructions (optional)", 1000],
-                  ] as const
-                ).map(([key, label, max]) => (
+                {([["name", "Student name", 120]] as const).map(([key, label, max]) => (
                   <label key={key}>
                     {label}
                     <input
-                      required={key !== "requirements"}
+                      required
                       maxLength={max}
                       value={s[key]}
                       onChange={(e) =>
@@ -363,6 +358,51 @@ export function SchoolRoutesWorkspace({ workspace }: { workspace: StaffWorkspace
                     />
                   </label>
                 ))}
+                {(
+                  [
+                    ["home", "Home pickup address"],
+                    ["school", "School address"],
+                  ] as const
+                ).map(([key, label]) => (
+                  <AddressPicker
+                    key={`${s.id}:${key}`}
+                    label={label}
+                    client={client}
+                    tenantId={tenantId}
+                    automatic
+                    initialText={s[key]}
+                    value={null}
+                    onTextChange={(text) =>
+                      update({
+                        students: details.students.map((v) =>
+                          v.id === s.id ? { ...v, [key]: text } : v,
+                        ),
+                      })
+                    }
+                    onChange={(choice) => {
+                      if (choice)
+                        update({
+                          students: details.students.map((v) =>
+                            v.id === s.id ? { ...v, [key]: choice.address } : v,
+                          ),
+                        });
+                    }}
+                  />
+                ))}
+                <label>
+                  Transportation needs or instructions (optional)
+                  <input
+                    maxLength={1000}
+                    value={s.requirements}
+                    onChange={(e) =>
+                      update({
+                        students: details.students.map((v) =>
+                          v.id === s.id ? { ...v, requirements: e.target.value } : v,
+                        ),
+                      })
+                    }
+                  />
+                </label>
                 <button
                   type="button"
                   className="secondary"

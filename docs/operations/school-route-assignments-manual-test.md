@@ -1,23 +1,38 @@
 # School route assignments — first delivery
 
-Local implementation; not deployed. This tests assignment preparation, not student transport or
+Source pushed as f48368a (main/origin confirmed); hosted Ready not yet confirmed.
+2026-12-01: owner paused hosted testing pending the address-finder correction. Local follow-up
+reuses the existing picker with automatic suggestions; release that correction before resuming.
+Local verification PASS:61 unit/API tests, Student lint/types, env-free production builds,
+expanded assignment browser and existing customer address/preview lifecycle browser regression.
+This tests assignment preparation, not student transport or
 daily execution. Existing intake/maps and legacy saved planning records are retained.
 
 ## Release order
 
 Owner confirmed a dry-run listing only `20261127000100_school_route_assignments.sql`, followed
 by successful application (Applying migration / Finished supabase db push). Do not reapply it.
-Owner runs all Git/deployment commands. Next deploy Student and Driver via the normal GitHub workflow.
+Owner runs all Git/deployment commands. Confirm Student and Driver Production Ready at f48368a
+from the normal GitHub workflow before testing. Do not repeat the completed source push.
 No new environment variables, service keys, Auth changes or native build. Existing Mapbox config
 is used for the optional staff preview; missing mapping does not prevent draft persistence.
 
 ## One coherent test
 
+Use two browser tabs, Staff and Driver; no terminals or Supabase Studio are needed for this manual
+test. Keep the existing staff session if it is the admitted account. Actual same-company Driver
+email is not recorded in this handoff: select a known existing active ESH Education Driver, not
+the school/customer email. If none exists, report that actual setup gap instead of inventing one.
+Record each numbered step as PASS / FAIL / NOT RUN and retain the route name and chosen resources.
+
 1. Staff: https://school.eshapp.com/admin?section=routes, admitted reviewer
    ishmaelkosh@gmail.com, ESH Education. Click **School routes**, then **New school route**.
 2. Enter a clearly labelled TEST route. Use the existing request list if useful, or add students
-   directly. Test a variable group (for example two or four) with individual home and school
-   addresses. Optional transportation instructions are ordinary text. No policy setup/reviews.
+   directly. Test a variable group (for example two or four). Type at least three characters in
+   Home pickup address and choose the suggested complete street address. Repeat in School address,
+   choosing different schools as needed. Suggestions appear automatically in these same fields;
+   no second address box or Search click required. Confirm selecting one student's address leaves
+   the others unchanged. Optional transportation instructions are ordinary text. No policy setup/reviews.
 3. Set service date range, local time zone, days, and start/finish time. Open Stop order only if
    the default pickup/drop-off order needs changing. Each student must be picked up before their
    own drop-off. Save as Draft. Reload the page and confirm it persists; do not repeat intake.
@@ -38,6 +53,30 @@ is used for the optional staff preview; missing mapping does not prevent draft p
 8. Cleanup TEST routes explicitly: Edit route -> Archive -> Save. Driver refresh removes them;
    immutable revision history remains. Restore Driver's original willingness setting. No real
    bookings, payment or notifications are created by this test.
+
+## Additional acceptance checks
+
+- Saved route: edit and save a small TEST instruction change; refresh and confirm both assignment
+  and change persist. Do not select Draft merely to edit an assigned route.
+- Address finder: test mouse selection and ArrowDown/Enter; Enter selects without submitting the
+  route. Editing the query clears old suggestions; Escape dismisses them. A failed search retains
+  typed text with Retry address search. Existing saved/imported addresses remain visible on reopen;
+  refreshing does not force address re-entry. Legacy customer intake retains its existing search.
+- Group flexibility: use different school addresses; add/remove an extra synthetic student on a
+  TEST draft and verify the stop list follows it. Save/reload; there is no fixed three-student rule.
+- Return copy: set afternoon times before saving; morning times are copied as a starting value,
+  not automatically converted. Inspect that pickups use schools and drop-offs use homes.
+- Manual change: if another willing same-company test Driver is available, explicitly reassign
+  the TEST route. On refresh, the old Driver loses it and the selected Driver gains it. Otherwise
+  mark reassignment NOT RUN; do not create an account solely to claim the test passed.
+- Existing functionality: existing request map still opens; Driver Preorders and existing ride
+  offers remain separate. Do not create a live ride/payment just for regression checking.
+- Any failed step: record the numbered step and exact visible error. Do not repeatedly recreate
+  students, requests or routes. Stop dependent steps until the cause is understood.
+
+Suggested software-only test: name TEST SCHOOL ROUTE DEC01, service2026-12-01..04,
+America/New_York,07:00..08:30,Mon-Fri, synthetic names and permitted test addresses. Example
+return times15:00..16:30. These are test inputs, never a customer schedule or transport approval.
 
 ## Automated evidence and limits
 

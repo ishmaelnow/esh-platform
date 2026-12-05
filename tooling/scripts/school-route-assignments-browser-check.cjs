@@ -157,6 +157,32 @@ async function main() {
       savedKeys = [],
       calls = [],
       allowed = true;
+    let searchFailed = false,
+      slowStarted = false;
+    await context.route("http://127.0.0.1:3027/api/geography", async (r) => {
+      const body = r.request().postDataJSON();
+      assert.equal(body.action, "route-search");
+      assert.equal(body.tenantId, tenant);
+      if (body.query === "TEST SEARCH FAILURE" && !searchFailed) {
+        searchFailed = true;
+        return r.fulfill({ status: 503, json: { message: "Mapping unavailable" } });
+      }
+      if (body.query === "TEST SLOW LOOKUP") {
+        slowStarted = true;
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+      }
+      const address =
+        body.query === "TEST SCHOOL LOOKUP"
+          ? "8500 Essington Avenue, Philadelphia, PA 19153"
+          : "6434 Buist Avenue, Philadelphia, PA 19142";
+      return r
+        .fulfill({
+          json: {
+            suggestions: [{ address, latitude: 39.92, longitude: -75.22, loadingInstructions: "" }],
+          },
+        })
+        .catch(() => {});
+    });
     await context.route("https://school-assignment-test.invalid/**", (r) => {
       const name = new URL(r.request().url()).pathname.split("/").pop();
       if (name === "my_student_enrollment_context")
@@ -230,6 +256,28 @@ async function main() {
         .nth(i)
         .fill(`${i + 20} TEST SCHOOL ROAD`);
     }
+    const home = page.getByLabel("Home pickup address", { exact: true }).first();
+    const school = page.getByLabel("School address", { exact: true }).first();
+    const homePicker = page.locator(".student-address-picker").nth(0);
+    const schoolPicker = page.locator(".student-address-picker").nth(1);
+    await home.fill("TEST HOME LOOKUP");
+    await homePicker.getByRole("option").waitFor();
+    await home.press("ArrowDown");
+    await home.press("Enter");
+    await expect(home).toHaveValue("6434 Buist Avenue, Philadelphia, PA 19142");
+    await school.fill("TEST SCHOOL LOOKUP");
+    await schoolPicker.getByRole("option").click();
+    await expect(school).toHaveValue("8500 Essington Avenue, Philadelphia, PA 19153");
+    await expect(page.getByLabel("Home pickup address", { exact: true }).nth(1)).toHaveValue(
+      "11 TEST HOME ROAD",
+    );
+    await home.fill("TEST SLOW LOOKUP");
+    await expect.poll(() => slowStarted).toBe(true);
+    await home.fill("TEST SEARCH FAILURE");
+    await homePicker.getByRole("button", { name: "Retry address search" }).click();
+    await homePicker.getByRole("option").click();
+    await expect(home).toHaveValue("6434 Buist Avenue, Philadelphia, PA 19142");
+    await expect(homePicker.getByRole("option")).toHaveCount(0);
     await page.getByLabel("Assignment status").selectOption("assigned");
     await expect(page.getByLabel("Assignment status")).toHaveValue("assigned");
     await expect(page.getByLabel("Driver", { exact: true })).toHaveValue("");
@@ -244,10 +292,28 @@ async function main() {
     assert.equal(savedKeys[0], savedKeys[1]);
     assert.equal(calls[1].data_value.students.length, 4);
     assert.equal(calls[1].data_value.stops.length, 8);
+    assert.equal(calls[1].data_value.students[0].home, "6434 Buist Avenue, Philadelphia, PA 19142");
+    assert.equal(
+      calls[1].data_value.students[0].school,
+      "8500 Essington Avenue, Philadelphia, PA 19153",
+    );
     assert.equal(routes.length, 1);
     await page.getByRole("button", { name: "Close editor", exact: true }).click();
     await page.reload();
     await page.getByText("TEST FLEXIBLE ROUTE", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "Edit route", exact: true }).click();
+    await expect(page.getByLabel("Home pickup address", { exact: true }).first()).toHaveValue(
+      "6434 Buist Avenue, Philadelphia, PA 19142",
+    );
+    await page
+      .getByLabel("Home pickup address", { exact: true })
+      .first()
+      .fill("TEST UNSAVED DIFFERENT ADDRESS");
+    await page.getByRole("button", { name: "Edit route", exact: true }).click();
+    await expect(page.getByLabel("Home pickup address", { exact: true }).first()).toHaveValue(
+      "6434 Buist Avenue, Philadelphia, PA 19142",
+    );
+    await page.getByRole("button", { name: "Close editor", exact: true }).click();
     await page.getByRole("button", { name: "Copy for return journey", exact: true }).click();
     await expect(page.getByLabel("Journey", { exact: true })).toHaveValue("return");
     await expect(page.getByLabel("Assignment status")).toHaveValue("draft");
@@ -269,7 +335,7 @@ async function main() {
     await expect(page.getByText("TEST FLEXIBLE ROUTE", { exact: true })).toHaveCount(0);
     assert.deepEqual(errors, []);
     console.log(
-      "PASS: four distinct schools, manual resource selection, failed-save preservation/same-key retry, reload, return copy, revoked clearing and 320/414/1024 staff layouts.",
+      "PASS: reused home/school typeahead, keyboard/mouse selection, provider retry/stale protection, field isolation, saved/reopened address text, four schools, manual resources, save retry, return copy and responsive staff layouts.",
     );
     const driverContext = await browser.newContext({
       viewport: { width: 414, height: 896 },

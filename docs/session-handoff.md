@@ -1,8 +1,36 @@
 # Session Handoff
 
-Last updated: 2026-11-30
+Last updated: 2026-12-01
 
 ## Current objective and checkpoint
+
+### Current patch — reuse existing address finder before hosted tests (2026-12-01)
+
+Owner paused the assignment test: plain address boxes in f48368a skipped ESH's existing address
+finder. Authorized correction reuses exported AddressPicker from GeographicRequest.tsx in each
+School Routes student's home/school field. Route mode automatically searches after350ms, supports
+mouse/Arrow/Enter selection and Escape, preserves typed text on failure and offers explicit retry.
+Same single field receives the full selected address; no duplicate address input or policy setup.
+Existing customer picker keeps its current search button and loading-instruction behavior.
+Existing /api/geography autocomplete gains route-search, requiring verified user and the existing
+same-tenant reviewer access check before provider calls. No customer account needed for internal
+staff; customer-only/unrelated-tenant callers cannot use route-search. Same provider/search code,
+no new provider/key/env/RPC/migration. Selected address text uses the unchanged route JSON/save
+contract; imports/existing plain-text addresses stay editable. Precise geocoding remains at map
+preview, not an invented claim of approved coordinates or safe physical loading.
+Each edit session remounts address fields so unsaved text cannot leak into another/reopened route;
+request abort/generation checks prevent stale suggestions and removed-student updates.
+61 focused unit/API tests PASS. Final Student lint/typecheck and env-free Student/Driver production
+builds PASS. Expanded assignment browser checks PASS: actual typeahead, keyboard/mouse selection,
+provider failure/retry, stale queries, field isolation, save/reload and edit-session clearing,
+manual assignment/return copy and Driver opt-out without unassignment at320/414/1024.
+Original customer browser regression also PASS against the same isolated built snapshot: existing
+Search buttons/selected addresses/loading instructions, requirements, road preview, provider retry,
+same-key submission/reload/withdrawal and revoked clearing. No production accounts/mail/provider
+traffic. Shared component reuse did not replace the existing customer flow.
+No Git/hosted/DB action by Codex. Keep current owner TEST data and unrelated Admin/VPS changes.
+NEXT owner scoped source release of this verified correction, then resume the assignment
+manual test using address suggestions. Do not repeat the already-applied assignment migration.
 
 ### Current owner direction — company-managed school assignments (2026-11-27)
 
@@ -27,10 +55,12 @@ No default Driver or vehicle is selected. No old Student product activation lock
 
 Owner confirmed intended-only dry-run and successful application of
 20261127000100_school_route_assignments.sql (Applying migration / Finished supabase db push).
-Database prerequisite is complete; do not reapply. Source deployment remains pending; last
-inspected main/origin was d0b834c. No Git/production/database mutation by Codex. Existing Admin/VPS/config changes and
+Database prerequisite is complete; do not reapply. Git inspection now confirms main/origin at
+f48368a (feat(student): add manually assigned school routes to Driver app). Owner source push
+is reflected in Git; Student/Driver Production Ready and hosted acceptance are not yet confirmed.
+No Git/production/database mutation by Codex. Existing Admin/VPS/config changes and
 untracked work remain preserved. No environment variable, key, Auth architecture or native change.
-Local assignment increment and verification COMPLETE (2026-11-30); not released.
+Local assignment increment and verification COMPLETE (2026-11-30); source pushed, hosted readiness unconfirmed.
 Actual isolated PostgreSQL checks PASS (variable groups of1/2/4/25, multiple schools, reviewer/Driver/tenant
 isolation, explicit opt-in, sticky assignments, retry/version checks, immutable private revisions,
 privacy-safe audit). Student/shared unit/API tests:51 PASS; Driver/new shared/API run:85 PASS
@@ -50,8 +80,12 @@ not reuse an old listener as evidence. Final harness passes cleanly. No producti
 
 Architecture: docs/architecture/school-route-assignments.md.
 Manual acceptance: docs/operations/school-route-assignments-manual-test.md.
-NEXT owner scoped source staging/commit/push through GitHub, Student+Driver Ready, then bounded
-manual assignment check. Database migration is already owner-applied; no repeat dry-run/push needed.
+NEXT confirm Student+Driver Production Ready at f48368a, then bounded manual assignment check
+in docs/operations/school-route-assignments-manual-test.md. Owner requested complete E2E guidance;
+no hosted test results supplied yet. Track actual passes rather than infer them from local tests.
+Known staff identity: ishmaelkosh@gmail.com / ESH Education. Actual same-company Driver email
+has NOT been identified; do not guess or use a school/customer account as a Driver.
+Database migration is already owner-applied; no repeat dry-run/push or source commit needed.
 Then daily trip snapshots,
 per-student pickup/absence/drop-off, capacity/cross-service reservations and restricted tracking.
 These execution features and emergency bookings are NOT implemented by the assignment increment.

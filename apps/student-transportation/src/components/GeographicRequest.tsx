@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { StudentRouteMap } from "@esh-platform/maps/client";
 import type { PlatformSupabaseClient } from "@esh-platform/supabase";
 import {
@@ -38,35 +38,47 @@ async function geography<T>(
     );
   return result as T;
 }
-function AddressPicker({
+export function AddressPicker({
   label,
   instructionsLabel,
   value,
   onChange,
   client,
   customer,
+  tenantId,
+  initialText,
+  onTextChange,
+  automatic = false,
 }: {
   label: string;
-  instructionsLabel: string;
+  instructionsLabel?: string;
   value: AddressChoice | null;
   onChange: (value: AddressChoice | null) => void;
   client: PlatformSupabaseClient;
-  customer: Customer;
+  customer?: Customer;
+  tenantId?: string;
+  initialText?: string;
+  onTextChange?: (text: string) => void;
+  automatic?: boolean;
 }) {
-  const [text, setText] = useState(value?.address ?? "");
+  const [text, setText] = useState(initialText ?? value?.address ?? "");
   const [suggestions, setSuggestions] = useState<AddressChoice[]>([]);
   const [message, setMessage] = useState("");
   const [searching, setSearching] = useState(false);
   const controller = useRef<AbortController | null>(null);
   const generation = useRef(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const listId = useId();
+  const [active, setActive] = useState(-1);
   useEffect(
     () => () => {
       generation.current++;
       controller.current?.abort();
+      if (timer.current) clearTimeout(timer.current);
     },
     [],
   );
-  const search = async () => {
+  const search = async (query = text) => {
     controller.current?.abort();
     const current = ++generation.current;
     const next = new AbortController();
@@ -78,15 +90,16 @@ function AddressPicker({
       const result = await geography<{ suggestions: AddressChoice[] }>(
         client,
         {
-          action: "search",
-          tenantId: customer.tenantId,
-          customerId: customer.customerId,
-          query: text,
+          action: customer ? "search" : "route-search",
+          tenantId: customer?.tenantId ?? tenantId,
+          ...(customer ? { customerId: customer.customerId } : {}),
+          query,
         },
         next.signal,
       );
       if (current !== generation.current) return;
       setSuggestions(result.suggestions);
+      setActive(-1);
       if (!result.suggestions.length)
         setMessage("No address found. Include the street number, city and state.");
     } catch {
@@ -94,6 +107,19 @@ function AddressPicker({
     } finally {
       if (current === generation.current) setSearching(false);
     }
+  };
+  const select = (s: AddressChoice) => {
+    generation.current++;
+    controller.current?.abort();
+    if (timer.current) clearTimeout(timer.current);
+    setSearching(false);
+    setText(s.address);
+    setSuggestions([]);
+    setActive(-1);
+    onChange(s);
+    setMessage(
+      customer ? "Address selected. Loading point still needs staff review." : "Address selected.",
+    );
   };
   return (
     <div className="student-address-picker">
@@ -104,6 +130,38 @@ function AddressPicker({
           minLength={5}
           maxLength={400}
           value={text}
+          autoComplete="off"
+          role={automatic ? "combobox" : undefined}
+          aria-autocomplete={automatic ? "list" : undefined}
+          aria-expanded={automatic ? suggestions.length > 0 : undefined}
+          aria-controls={automatic && suggestions.length ? listId : undefined}
+          aria-activedescendant={automatic && active >= 0 ? `${listId}-${active}` : undefined}
+          onKeyDown={(e) => {
+            if (!automatic) return;
+            if (e.key === "Escape") {
+              generation.current++;
+              controller.current?.abort();
+              if (timer.current) clearTimeout(timer.current);
+              setSuggestions([]);
+              setActive(-1);
+              setSearching(false);
+            }
+            if (suggestions.length && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+              e.preventDefault();
+              setActive((i) =>
+                i < 0
+                  ? e.key === "ArrowDown"
+                    ? 0
+                    : suggestions.length - 1
+                  : (i + (e.key === "ArrowDown" ? 1 : -1) + suggestions.length) %
+                    suggestions.length,
+              );
+            }
+            if (e.key === "Enter" && suggestions.length && active >= 0) {
+              e.preventDefault();
+              select(suggestions[active]!);
+            }
+          }}
           onChange={(e) => {
             generation.current++;
             controller.current?.abort();
@@ -111,33 +169,45 @@ function AddressPicker({
             setText(e.target.value);
             setSuggestions([]);
             setMessage("");
+            setActive(-1);
+            if (timer.current) clearTimeout(timer.current);
+            onTextChange?.(e.target.value);
             onChange(null);
+            const query = e.target.value;
+            if (automatic && query.trim().length >= 3)
+              timer.current = setTimeout(() => {
+                void search(query);
+              }, 350);
           }}
         />
       </label>
-      <button
-        type="button"
-        className="secondary"
-        disabled={searching || text.trim().length < 3}
-        onClick={() => void search()}
-      >
-        {searching ? "Searching…" : `Search ${label.toLowerCase()}`}
-      </button>
+      {!automatic ? (
+        <button
+          type="button"
+          className="secondary"
+          disabled={searching || text.trim().length < 3}
+          onClick={() => void search()}
+        >
+          {searching ? "Searching…" : `Search ${label.toLowerCase()}`}
+        </button>
+      ) : searching ? (
+        <p role="status">Searching addresses…</p>
+      ) : null}
       {suggestions.length ? (
-        <ul aria-label={`${label} suggestions`}>
+        <ul
+          id={listId}
+          role={automatic ? "listbox" : undefined}
+          aria-label={`${label} suggestions`}
+        >
           {suggestions.map((s, i) => (
-            <li key={i}>
+            <li key={i} role={automatic ? "presentation" : undefined}>
               <button
                 type="button"
                 className="secondary"
-                onClick={() => {
-                  generation.current++;
-                  controller.current?.abort();
-                  setText(s.address);
-                  setSuggestions([]);
-                  onChange(s);
-                  setMessage("Address selected. Loading point still needs staff review.");
-                }}
+                id={`${listId}-${i}`}
+                role={automatic ? "option" : undefined}
+                aria-selected={automatic ? active === i : undefined}
+                onClick={() => select(s)}
               >
                 {s.address}
               </button>
@@ -146,7 +216,12 @@ function AddressPicker({
         </ul>
       ) : null}
       {message ? <p role="status">{message}</p> : null}
-      {value ? (
+      {automatic && message === "Address search unavailable. Try again." ? (
+        <button type="button" className="secondary" onClick={() => void search()}>
+          Retry address search
+        </button>
+      ) : null}
+      {value && instructionsLabel ? (
         <label>
           {instructionsLabel}
           <input

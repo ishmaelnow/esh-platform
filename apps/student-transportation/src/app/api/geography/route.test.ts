@@ -93,6 +93,49 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 describe("Student authoritative geography boundary", () => {
+  it("reuses autocomplete for admitted route reviewers without a customer account or privileged client", async () => {
+    const provider = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      Response.json({
+        features: [
+          { properties: { full_address: choice.address }, geometry: { coordinates: [-75, 40] } },
+        ],
+      }),
+    );
+    try {
+      const result = await POST(
+        request({ action: "route-search", tenantId: tenant, query: "123 Street" }),
+      );
+      expect(result.status).toBe(200);
+      expect(mock.rpc).toHaveBeenCalledWith("has_student_enrollment_access", {
+        target_tenant_id: tenant,
+        purpose: "reviewer",
+      });
+      expect(await result.json()).toEqual({
+        suggestions: [{ ...choice, loadingInstructions: "" }],
+      });
+      expect(mock.service).not.toHaveBeenCalled();
+      const called = provider.mock.calls[0]?.[0];
+      expect(called).toBeInstanceOf(URL);
+      if (!(called instanceof URL)) throw Error("Expected provider URL");
+      expect(called.searchParams.get("autocomplete")).toBe("true");
+    } finally {
+      provider.mockRestore();
+    }
+  });
+  it("denies route autocomplete to customers or other-tenant callers before provider calls", async () => {
+    mock.rpc.mockResolvedValue({ data: false, error: null });
+    const provider = vi.spyOn(globalThis, "fetch");
+    try {
+      expect(
+        (await POST(request({ action: "route-search", tenantId: tenant, query: "123 Street" })))
+          .status,
+      ).toBe(403);
+      expect(provider).not.toHaveBeenCalled();
+      expect(mock.service).not.toHaveBeenCalled();
+    } finally {
+      provider.mockRestore();
+    }
+  });
   it("requires the Student-specific secret even when a generic key exists", async () => {
     vi.stubEnv("NEXT_STUDENT_SUPABASE_SECRET_KEY", "");
     expect((await POST(request())).status).toBe(503);
@@ -108,7 +151,9 @@ describe("Student authoritative geography boundary", () => {
   it("creates actor-bound proof from provider results, ignoring browser approval claims", async () => {
     const response = await POST(request());
     expect(response.status).toBe(200);
-    expect(mock.service).toHaveBeenCalledWith(expect.objectContaining({ SUPABASE_SERVICE_ROLE_KEY: "test-student-secret" }));
+    expect(mock.service).toHaveBeenCalledWith(
+      expect.objectContaining({ SUPABASE_SERVICE_ROLE_KEY: "test-student-secret" }),
+    );
     expect(mock.insert).toHaveBeenCalledWith(
       expect.objectContaining({
         tenant_id: tenant,

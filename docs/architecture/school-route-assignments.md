@@ -30,6 +30,14 @@ and daily start/end times. Morning and return are separate templates; copying a 
 the starting list for its return. Operational instructions are scoped to the assigned company
 and Driver. There is no student Auth account or parent access implied.
 
+Address entry reuses the existing Student AddressPicker and authenticated /api/geography
+autocomplete. School Routes enables automatic350ms suggestions for each home/school input,
+mouse/keyboard selection, stale-request cancellation and retry without clearing entered text.
+Internal searches require current verified same-tenant reviewer access rather than customer
+membership. Customer intake retains its existing Search button and optional loading instructions.
+Selecting a suggestion fills the original field and persists through the existing route save;
+it is not a stop approval or trusted coordinate claim. No new provider, secret or database change.
+
 Save is explicit and persistent. Immutable route revisions capture actor/time and the complete
 assignment snapshot. Optimistic revision checking prevents overwriting another staff edit;
 client-generated route IDs make unchanged network retries duplicate-safe. Tenant audit contains
