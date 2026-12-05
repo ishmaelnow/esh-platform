@@ -45,6 +45,15 @@ configuration is explicit. Server diagnostics identify an unresolved stop by pos
 directions outage using fixed messages, never raw provider errors or child information. Actual
 hosted provider failures still require their response evidence; fixture rendering is not that proof.
 
+Company preview accepts medium-confidence interpolated ADDRESS positions, consistent with ordinary
+booking street-match confidence, and displays the affected stop numbers as estimated. It retains
+actual provider coordinates/accuracy and proximity/road checks; it does not approve a loading point
+or assert the house number was exactly matched. Approximate/locality/low-confidence results remain
+rejected. Existing precise customer-intake geocoding is unchanged. This explicit preview-only mode
+corrects the finder accepting a result that the older strict preview then rejected. A read-only
+provider check of the owner's four supplied addresses produced road geometry with one estimated
+stop; it is not production endpoint/authenticated or physical-site acceptance.
+
 Save is explicit and persistent. Immutable route revisions capture actor/time and the complete
 assignment snapshot. Optimistic revision checking prevents overwriting another staff edit;
 client-generated route IDs make unchanged network retries duplicate-safe. Tenant audit contains

@@ -24,6 +24,10 @@ export function SchoolRouteMapPreview({
   const request = useRef(0),
     controller = useRef<AbortController | null>(null);
   const pending = useRef(false);
+  const estimatedStops =
+    preview?.stops.flatMap((stop, index) =>
+      stop.accuracy === "interpolated" ? [index + 1] : [],
+    ) ?? [];
   useEffect(() => {
     setState("closed");
     setPreview(null);
@@ -99,6 +103,12 @@ export function SchoolRouteMapPreview({
         >
           {state === "loading" ? <p role="status">Loading route map…</p> : null}
           {state === "error" ? <p role="alert">{error} Your saved route has not changed.</p> : null}
+          {state === "ready" && estimatedStops.length ? (
+            <p role="status">
+              Estimated street positions at stops: {estimatedStops.join(", ")}. Confirm exact
+              pickup/drop-off locations before service.
+            </p>
+          ) : null}
           {state === "ready" && preview && process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN ? (
             <StudentRouteMap
               stops={preview.stops}

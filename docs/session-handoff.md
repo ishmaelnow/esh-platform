@@ -6,6 +6,46 @@ Last updated: 2026-12-05
 
 ### Current hosted test observation — saved route / map visibility (2026-12-05)
 
+LATEST DIAGNOSIS/CORRECTION: owner supplied all four addresses in the saved editor. Read-only
+Mapbox check using the deployed PUBLIC Mapbox configuration confirmed the suspected home address
+returns feature_type=address, confidence=medium, accuracy=interpolated, address_number=plausible;
+street/postcode/place/region match and point is within250m of the initial result. Existing strict
+resolveStudentStop rejected those exact confidence/accuracy values. This establishes the
+finder/preview criteria mismatch for that address; it is not proof of the building's exact location.
+No populated env/private credentials/user JWT read or printed. Ignored diagnostic:
+tmp/school-address-check/provider-diagnostic.cjs. It uses only the addresses the owner supplied,
+not database rows; order tested is the default pickups then schools, not an independently read
+saved stop order. No saved data or assignment changed.
+
+LOCAL bounded correction: resolveStudentStop has explicit booking_preview quality for ONLY the
+company route-preview caller. It accepts medium/high/exact ADDRESS features with rooftop/parcel/
+point/interpolated positions near the initial hint. Keeps actual provider coordinates/accuracy,
+routable-point bounds and road snapping checks. Legacy customer intake remains precise by default
+(exact/high and rooftop/parcel/point); broad/approximate/low-confidence positions still rejected.
+School route UI identifies interpolated stop numbers as estimated, not approved loading points.
+No new forms, policy setup, server credentials, env, native, schema or existing-data changes.
+Actual corrected helper + real Mapbox returned a road route for all four owner-provided addresses:
+4 stops, only stop2 estimated,1747m/337sec. This is a provider-level test, NOT the authenticated
+production route endpoint or onsite loading approval. No coordinate/key payloads printed.
+29 focused geography/API/map tests PASS, including strict legacy vs estimated preview behavior.
+Final env-free Student/Driver builds, expanded assignment/Driver browser regression (estimated
+stop disclosure included), Student lint and shared Maps type build PASS. NEXT owner scoped source
+release of this estimated-preview correction, then retry existing TEST SCHOOL ROUTE DEC. No DB push,
+student re-entry, new route or address replacement needed. Current production remains95395a8
+until owner releases this patch. The prior unresolved-provider notes below are historical.
+
+LATEST: owner pushed inline map correction as95395a8 and tested production. Existing TEST SCHOOL
+ROUTE DEC (draft,2 students,2026-12-04..15,07:00..08:30,America/New_York) now shows Retry route map
+and exact error: "No precise street address was found for stop 2. Edit that address and select
+a suggestion. Your saved route has not changed." Inline error visibility is owner-confirmed;
+hosted map rendering remains blocked at stop2 address resolution. This message can arise from
+no valid initial geocode coordinate or strict permanent-geocode precision rejection; do not claim
+the street address is wrong, provider billing is at fault, or credentials need changing.
+NEXT inspect the exact saved Stop order entry2 and its address via Edit route. Stop2 is the
+second saved stop, not necessarily student2 if order was changed. Do not recreate the route,
+blindly re-enter addresses, weaken resolution criteria or repeat DB/Git deployment commands.
+Actual stop2 address/provider result not yet supplied; no further runtime changes made.
+
 Owner pushed address-finder correction as fc9f01f; local Git confirms main at that commit.
 Owner confirmed the actual saved card: TEST SCHOOL ROUTE DEC, draft,2 students,Homes to schools,
 2026-12-04..15,07:00..08:30,America/New_York; Edit/Copy/Show route map buttons present. Save/card

@@ -115,6 +115,15 @@ describe("company school route map", () => {
     expect(mocks.road.mock.calls.map((c) => (c[0] as unknown[]).length)).toEqual([21, 21, 10]);
     expect(result.route.distanceMeters).toBe(3000);
     expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(mocks.resolve).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.any(Object),
+      "",
+      "pk.TEST",
+      expect.any(AbortSignal),
+      "http://localhost",
+      "booking_preview",
+    );
   });
   it("reports provider failure without returning private error text", async () => {
     mocks.fetch.mockRejectedValue(Error("PRIVATE KEY OR PROVIDER DETAIL"));

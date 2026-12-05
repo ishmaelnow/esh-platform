@@ -17,7 +17,8 @@ export type StudentRoadRoute = {
   durationSeconds: number;
 };
 
-// Student-only adapter: existing two-point booking helpers keep their behavior.
+// Precise intake stays the default. Company previews may explicitly include provider-estimated
+// street positions using booking-level confidence; accuracy is retained for the UI disclosure.
 export async function resolveStudentStop(
   address: string,
   hint: { latitude: number; longitude: number },
@@ -25,6 +26,7 @@ export async function resolveStudentStop(
   token: string,
   signal: AbortSignal,
   origin?: string,
+  quality: "precise" | "booking_preview" = "precise",
 ) {
   const url = new URL("https://api.mapbox.com/search/geocode/v6/forward");
   Object.entries({
@@ -62,8 +64,14 @@ export async function resolveStudentStop(
     const [longitude, latitude] = feature.geometry?.coordinates ?? [];
     if (
       p?.feature_type !== "address" ||
-      !["exact", "high"].includes(p.match_code?.confidence ?? "") ||
-      !["rooftop", "parcel", "point"].includes(p.coordinates?.accuracy ?? "") ||
+      !(quality === "booking_preview" ? ["exact", "high", "medium"] : ["exact", "high"]).includes(
+        p.match_code?.confidence ?? "",
+      ) ||
+      !(
+        quality === "booking_preview"
+          ? ["rooftop", "parcel", "point", "interpolated"]
+          : ["rooftop", "parcel", "point"]
+      ).includes(p.coordinates?.accuracy ?? "") ||
       !validCoordinates(latitude, longitude) ||
       !p.full_address ||
       p.full_address.length > 400 ||

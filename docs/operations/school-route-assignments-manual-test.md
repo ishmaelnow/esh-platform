@@ -64,6 +64,13 @@ Current owner checkpoint (2026-12-05): existing TEST SCHOOL ROUTE DEC card is dr
 not show a result. Release the local inline-preview/error correction before retrying that same
 card. Do not repeat student entry or claim the live provider failure is already diagnosed.
 
+Subsequent diagnosis: provider confirmed a medium-confidence/interpolated address result for the
+suspected second stop. Local preview-only correction accepts and clearly labels estimated street
+positions, preserving strict legacy intake. Actual corrected helper/provider lookup returned a
+four-stop road route for the supplied addresses; authenticated production endpoint acceptance
+awaits source release. After that release, retry the SAME route without re-entering students or
+changing addresses. Confirm the map and estimated-stop disclosure appear. No DB migration.
+
 - Saved route: edit and save a small TEST instruction change; refresh and confirm both assignment
   and change persist. Do not select Draft merely to edit an assigned route.
 - Address finder: test mouse selection and ArrowDown/Enter; Enter selects without submitting the

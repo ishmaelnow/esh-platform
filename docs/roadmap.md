@@ -1,5 +1,12 @@
 # Product and Platform Roadmap
 
+Latest (2026-12-05): live provider metadata established the route-preview mismatch: one selected
+street address is medium-confidence/interpolated, rejected by precise legacy rules. Local explicit
+company-preview mode now includes provider-estimated street positions with visible stop labels;
+legacy precise intake is unchanged. Actual corrected helper/provider returned a four-stop route
+for the supplied addresses.29 focused tests, browser regressions, both env-free builds and scoped
+lint/types PASS. Owner source release and same-saved-route production retest are next. No DB push.
+
 Current correction (2026-12-05): owner sees saved TEST SCHOOL ROUTE DEC with2 synthetic students,
 but map action has no visible result. Local inline card preview/loading/error/retry and safe
 stage diagnostics implemented;9 focused tests, browser regressions, Student lint/types and both

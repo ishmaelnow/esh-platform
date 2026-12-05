@@ -108,6 +108,7 @@ export async function POST(request: Request) {
             token,
             signal,
             origin,
+            "booking_preview",
           );
         } catch (error) {
           if (

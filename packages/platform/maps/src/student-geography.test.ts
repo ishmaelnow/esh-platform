@@ -46,6 +46,41 @@ describe("Student precision and proposed road routes", () => {
       resolveStudentStop("TEST", { latitude: 41, longitude: -75 }, "", "test", signal),
     ).rejects.toThrow();
   });
+  it("allows the observed medium/interpolated street match for company previews only", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockImplementation(() =>
+          Promise.resolve(Response.json({ features: [feature("interpolated", "medium")] })),
+        ),
+    );
+    await expect(resolveStudentStop("TEST", hint, "", "test", signal)).rejects.toThrow("precise");
+    const result = await resolveStudentStop(
+      "TEST",
+      hint,
+      "",
+      "test",
+      signal,
+      undefined,
+      "booking_preview",
+    );
+    expect(result.accuracy).toBe("interpolated");
+    expect(result.safetyStatus).toBe("unreviewed");
+    expect(result.addressLatitude).toBe(40);
+  });
+  it.each([
+    ["approximate", "medium"],
+    ["interpolated", "low"],
+  ])("keeps broad/low-confidence %s/%s matches out of previews", async (accuracy, confidence) => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(Response.json({ features: [feature(accuracy, confidence)] })),
+    );
+    await expect(
+      resolveStudentStop("TEST", hint, "", "test", signal, undefined, "booking_preview"),
+    ).rejects.toThrow("precise");
+  });
   it("requests actual ordered multi-stop curbside geometry with the driving profile", async () => {
     const fetcher = vi.fn().mockResolvedValue(
       Response.json({

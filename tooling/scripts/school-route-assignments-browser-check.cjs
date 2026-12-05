@@ -183,6 +183,7 @@ async function main() {
         const student = routes[0].details.students.find((s) => s.id === stop.studentId);
         return {
           address: stop.kind === "pickup" ? student.home : student.school,
+          accuracy: i === 1 ? "interpolated" : "rooftop",
           latitude: 40 + i / 1000,
           longitude: -75 - i / 1000,
         };
@@ -370,6 +371,7 @@ async function main() {
     await savedCard.getByRole("button", { name: "Retry route map", exact: true }).click();
     await expect(mapPanel.locator(".student-route-preview")).toBeVisible();
     await expect(mapPanel).toContainText("Proposed road route:");
+    await expect(mapPanel).toContainText("Estimated street positions at stops: 2.");
     assert.equal(mapRequests, 3);
     const mapEvidence = path.join(root, "tmp/school-assignment-evidence");
     fs.mkdirSync(mapEvidence, { recursive: true });
