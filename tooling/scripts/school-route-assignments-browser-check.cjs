@@ -345,12 +345,42 @@ async function main() {
     await page.reload();
     await page.getByText("TEST FLEXIBLE ROUTE", { exact: true }).waitFor();
     await page.getByRole("button", { name: "Edit route", exact: true }).click();
+    await expect(page.getByLabel("Route name", { exact: true })).toBeFocused();
     await expect(page.getByLabel("Home pickup address", { exact: true }).first()).toHaveValue(
       "6434 Buist Avenue, Philadelphia, PA 19142",
     );
     const savedCard = page
       .locator("article")
       .filter({ has: page.getByRole("heading", { name: "TEST FLEXIBLE ROUTE", exact: true }) });
+    const beforeAssignmentNavigation = JSON.stringify(routes);
+    for (const width of [320, 414, 1024]) {
+      await page.setViewportSize({ width, height: 896 });
+      await savedCard
+        .getByRole("button", { name: "Assign Driver and vehicle", exact: true })
+        .click();
+      const assignment = page.getByRole("combobox", { name: "Assignment status", exact: true });
+      await expect(assignment).toBeFocused();
+      await expect(assignment).toHaveValue("assigned");
+      const bounds = await assignment.boundingBox();
+      assert.ok(
+        bounds && bounds.y >= 0 && bounds.y + bounds.height < 700,
+        `Assignment outside visible action area at ${width}px`,
+      );
+      await expect(page.getByLabel("Driver", { exact: true })).toHaveValue(driverId);
+      await expect(page.getByLabel("Vehicle", { exact: true })).toHaveValue(vehicleId);
+      await expect(page.getByLabel("Student name", { exact: true })).toHaveCount(4);
+      assert.equal(JSON.stringify(routes), beforeAssignmentNavigation);
+      assert.equal(calls.length, 2, "Opening assignment must not save or reassign");
+      await savedCard.getByRole("button", { name: "Edit route", exact: true }).click();
+      await expect(page.getByLabel("Route name", { exact: true })).toBeFocused();
+      const nameBounds = await page.getByLabel("Route name", { exact: true }).boundingBox();
+      assert.ok(nameBounds && nameBounds.y >= 0 && nameBounds.y + nameBounds.height < 700);
+    }
+    await page.setViewportSize({ width: 414, height: 896 });
+    await savedCard.getByRole("button", { name: "Assign Driver and vehicle", exact: true }).click();
+    const assignmentEvidence = path.join(root, "tmp/school-assignment-evidence");
+    fs.mkdirSync(assignmentEvidence, { recursive: true });
+    await page.screenshot({ path: path.join(assignmentEvidence, "assignment-navigation-414.png") });
     await savedCard.getByRole("button", { name: "Show route map", exact: true }).click();
     const mapPanel = savedCard.getByRole("region", {
       name: "TEST FLEXIBLE ROUTE map preview",
@@ -406,7 +436,7 @@ async function main() {
     await expect(page.getByText("TEST FLEXIBLE ROUTE", { exact: true })).toHaveCount(0);
     assert.deepEqual(errors, []);
     console.log(
-      "PASS: inline map loading/error/retry with editor open, malformed-map rejection, saved-card map placement; address typeahead, isolation, save retry, return copy and responsive staff layouts.",
+      "PASS: saved-card Assignment and Edit focus/viewport at320/414/1024 without writes; inline map loading/error/retry, malformed-map rejection, saved-card placement; address typeahead, isolation, save retry, return copy and responsive staff layouts.",
     );
     const driverContext = await browser.newContext({
       viewport: { width: 414, height: 896 },

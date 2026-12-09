@@ -1,13 +1,63 @@
 # Product and Platform Roadmap
 
-Latest (2026-12-05): live provider metadata established the route-preview mismatch: one selected
+Current bounded implementation (2026-12-09): owner authorized correction of buried School
+assignment controls. Local saved-card Assign Driver and vehicle action opens/focuses Assignment;
+Edit route opens/focuses Route name. No auto-assignment/save or permission/schema/map changes.
+Lint/syntax, env-free Student/Driver builds and expanded320/414/1024 browser regressions PASS.
+Owner release/hosted acceptance pending; no DB push. Intercepted fixtures, not production account tests.
+Exact checkpoint: session-handoff.md. Education remains separate; existing operator fleet reused.
+
+Current diagnostic checkpoint (2026-12-09): owner now tests School service within the existing
+fleet-owning Yahooemail context; Education stays separate, no duplicate fleet/new tenant needed.
+Owner enabled existing pilot/staff/Reviewer controls and saved TEST A ROUTE (draft,2 students).
+Assignment discovery and map reported blocked. Deployed public editor tested with synthetic data:
+Assignment is present but far below viewport in long form; Edit has no explicit scroll/focus.
+Inline map failure/retry and fixture rendering pass; real saved-route/provider failure unproven.
+No application code or production records changed by diagnosis. Exact evidence/limits and approval
+boundary are in session-handoff.md. Do not resume Education fleet onboarding or repeat saved setup.
+
+Current accepted checkpoint (2026-12-06): owner completed Education's existing Transportation
+setup: Platform grant + driver/vehicle management -> tenant workspace enabled -> existing owner
+ishmaelkosh@gmail.com enrolled as Transportation administrator -> recovery/password update ->
+successful sign-in and explicit Education operation entry at transportation.eshapp.com. Populated
+Education dashboard and audit supplied. No source/migration/deployment change was needed.
+Existing ESH software is reused; fleets remain separated by tenant. Education last inventory has
+no Drivers/vehicles/applications; Yahooemail resources were NOT imported/shared. Next inspect
+Education Drivers/Applications and Vehicles, then guide existing onboarding before school assignment.
+No new implementation authorized. Exact steps/accounts/URLs/limits: session-handoff.md current
+resume checkpoint. Browser discrepancy deferred; no repeat recovery/grants or speculative auth fix.
+
+The following December5 reconciliation describes the PRE-ENABLEMENT inventory, not current state.
+
+Current reconciliation (2026-12-05): owner production queries confirm two tenants in the SAME
+tenant foundation. Yahooemail owns the existing fleet; ESH Education owns the saved school route,
+has no fleet/applications, and has driver.management/vehicle.management disabled, Transportation
+workspace disabled and no product entitlements. Separate Student pilot admission is enabled.
+Existing Platform Grant/Enable drivers/Enable vehicles and tenant governance enable/enroll controls
+support Education's own management setup; their production execution remains NOT RUN. Original
+workspace migration backfilled existing Transportation access while newly provisioned tenants
+start disabled. Do not treat this configuration as proof of a missing fleet-sharing architecture.
+
+The previous ownership-transition proposal was PREMATURE and is ON HOLD. Owner keeps a distinct
+Education fleet as an option; no tenant merge, route/fleet transfer, duplicate existing Driver,
+cross-tenant grant or new registry is authorized. Owner subsequently completed the existing
+enablement path as recorded above. Enable drivers changes management,
+not app.driver; do not speculate about that flag's necessity. See authoritative session-handoff.md
+checkpoint and architecture/school-route-assignments.md. Preserve unrelated local work and live apps.
+
+Hosted checkpoint (2026-12-05): owner pushed2e055cd and reports "BOOM!" after the existing saved
+school route map retest. Reported map display accepted; no student/address/route recreation or
+repeat geocoding troubleshooting. Next manual Driver/vehicle assignment and existing Driver app
+display. Daily execution/tracking remains future scope; no operational acceptance inferred.
+
+Historical implementation evidence (release/map acceptance completed above): live provider metadata established the route-preview mismatch: one selected
 street address is medium-confidence/interpolated, rejected by precise legacy rules. Local explicit
 company-preview mode now includes provider-estimated street positions with visible stop labels;
 legacy precise intake is unchanged. Actual corrected helper/provider returned a four-stop route
 for the supplied addresses.29 focused tests, browser regressions, both env-free builds and scoped
 lint/types PASS. Owner source release and same-saved-route production retest are next. No DB push.
 
-Current correction (2026-12-05): owner sees saved TEST SCHOOL ROUTE DEC with2 synthetic students,
+Historical map-display correction (completed, superseded by hosted PASS above): owner saw TEST SCHOOL ROUTE DEC with2 synthetic students,
 but map action has no visible result. Local inline card preview/loading/error/retry and safe
 stage diagnostics implemented;9 focused tests, browser regressions, Student lint/types and both
 env-free builds PASS. Owner source release is next, then retry the SAME route. Actual hosted

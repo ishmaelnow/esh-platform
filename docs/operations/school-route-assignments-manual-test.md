@@ -1,5 +1,35 @@
 # School route assignments — first delivery
 
+## Assignment navigation correction (2026-12-09; local, not deployed)
+
+Existing Yahooemail test route: TEST A ROUTE, draft,2 students,Dec6–29,07:00–08:30,
+America/New_York. Owner enabled the School pilot and explicitly granted existing member
+koach2025@gmail.com Internal enrollment staff and Reviewer access. Education remains separate.
+Do not recreate either tenant's saved routes or repeat accepted access setup.
+
+After owner deploys the correction, test only the existing saved route:
+
+1. school.eshapp.com/admin -> Yahooemail -> School routes. On TEST A ROUTE click
+   **Assign Driver and vehicle**. Assignment status must receive keyboard focus and be visible
+   immediately, without hunting through student cards. Opening it must not change Draft or save.
+2. Choose **Assign to Driver and vehicle** in Assignment status to reveal the existing selectors.
+   Inspect real resource names/willingness before deciding to save; no resource is auto-selected.
+   This navigation correction grants no permission or new fleet access.
+3. Click **Edit route** from the same saved card: Route name must receive focus and be visible,
+   with saved students/addresses/schedule preserved. Test repeated clicks and narrow screens.
+4. Close editor without saving if this is only navigation acceptance. A save/assignment requires
+   the ordinary explicit workflow. Do not mistake an opened editor for a confirmed assignment.
+
+Map production failure remains separately undiagnosed. Its deployed UI rendered controlled
+failure/retry and synthetic geometry in an intercepted public-build test, not the real saved-route
+endpoint. Do not claim this navigation patch fixes geocoding/provider/authentication failures.
+
+The older release/setup sections below retain historical evidence, not new setup to repeat.
+
+Owner-reported production map display PASS after push2e055cd ("BOOM!",2026-12-05), using existing
+TEST SCHOOL ROUTE DEC. Preserve that route and continue Driver/vehicle assignment; do not repeat
+student entry or map setup. Estimated-label details and Driver assignment are not separately accepted.
+
 Source pushed as f48368a (main/origin confirmed); hosted Ready not yet confirmed.
 2026-12-01: owner paused hosted testing pending the address-finder correction. Local follow-up
 reuses the existing picker with automatic suggestions; release that correction before resuming.

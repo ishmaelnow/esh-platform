@@ -51,6 +51,19 @@ export function SchoolRoutesWorkspace({ workspace }: { workspace: StaffWorkspace
     mutation = useRef(false);
   const newId = useRef("");
   const retry = useRef<{ signature: string; key: string } | null>(null);
+  const routeNameField = useRef<HTMLInputElement>(null);
+  const assignmentField = useRef<HTMLSelectElement>(null);
+  const [editorFocus, setEditorFocus] = useState<{
+    target: "details" | "assignment";
+    key: string;
+  } | null>(null);
+  useEffect(() => {
+    if (!editorFocus) return;
+    const field =
+      editorFocus.target === "assignment" ? assignmentField.current : routeNameField.current;
+    field?.focus({ preventScroll: true });
+    field?.scrollIntoView({ block: "center" });
+  }, [editorFocus]);
   async function load() {
     const current = ++generation.current;
     const result = await client.rpc("school_route_workspace", { t: tenantId });
@@ -106,7 +119,11 @@ export function SchoolRoutesWorkspace({ workspace }: { workspace: StaffWorkspace
       onBusy(false);
     }
   };
-  function edit(value: SchoolRoute | null, copy = false) {
+  function edit(
+    value: SchoolRoute | null,
+    copy = false,
+    target: "details" | "assignment" = "details",
+  ) {
     setRoute(copy ? null : value);
     newId.current = crypto.randomUUID();
     retry.current = null;
@@ -124,6 +141,7 @@ export function SchoolRoutesWorkspace({ workspace }: { workspace: StaffWorkspace
     setVehicle(copy ? "" : (value?.vehicle_id ?? ""));
     setState(copy ? "draft" : (value?.state ?? "draft"));
     setMessage("");
+    setEditorFocus({ target, key: newId.current });
   }
   const update = (patch: Partial<SchoolRouteDetails>) => {
     setDetails((d) => (d ? { ...d, ...patch } : d));
@@ -236,6 +254,7 @@ export function SchoolRoutesWorkspace({ workspace }: { workspace: StaffWorkspace
             <label>
               Route name
               <input
+                ref={routeNameField}
                 required
                 maxLength={160}
                 value={details.name}
@@ -473,6 +492,7 @@ export function SchoolRoutesWorkspace({ workspace }: { workspace: StaffWorkspace
             <label>
               Assignment status
               <select
+                ref={assignmentField}
                 aria-label="Assignment status"
                 value={state}
                 onChange={(e) => setState(e.target.value as SchoolRoute["state"])}
@@ -594,6 +614,13 @@ export function SchoolRoutesWorkspace({ workspace }: { workspace: StaffWorkspace
                 <div className="portal-actions">
                   <button disabled={busy} onClick={() => edit(r)}>
                     Edit route
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => edit(r, false, "assignment")}
+                  >
+                    Assign Driver and vehicle
                   </button>
                   <button className="secondary" disabled={busy} onClick={() => edit(r, true)}>
                     Copy for return journey

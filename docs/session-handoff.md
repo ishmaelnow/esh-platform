@@ -1,10 +1,332 @@
 # Session Handoff
 
-Last updated: 2026-12-05
+Last updated: 2026-12-09
+
+## Current authorized correction: direct assignment navigation (2026-12-09)
+
+Owner explicitly requested FIX THAT SPECIFIC ISSUE after deployed synthetic diagnosis below.
+This authorizes the bounded School editor UX correction, superseding no-code-change direction
+for THIS change only. Implemented locally: saved cards have Assign Driver and vehicle button;
+it opens existing saved-route editor and focuses/scrolls Assignment status after render. Edit
+route focuses/scrolls Route name. Same editor repeated clicks work via unique focus request.
+Opening changes neither saved nor draft assignment state; user must explicitly choose/save.
+No save payload, permission, fleet filter, map/provider, database, auth or ordinary Rider/Driver
+runtime change. No production route was edited. Scope: SchoolRoutesWorkspace.tsx, existing
+assignment browser regression and relevant architecture/manual-test/roadmap/handoff docs.
+
+Verification complete locally: Student lint, browser-script syntax, and env-free Student/Driver
+production builds (including types/lint) PASS. Expanded browser suite PASS:4-student repeated
+Edit/Assignment focus/viewport at320/414/1024, preserved existing assignments, no navigation save,
+plus existing map/address/retry/return-copy/revoked-access and Driver display/opt-out regressions.
+414px assignment screenshot visually inspected at tmp/school-assignment-evidence/assignment-navigation-414.png.
+Intercepted synthetic fixtures only; real Yahooemail resources/willingness and hosted UX acceptance
+remain owner checks after release. No production deployment performed. Main/origin2e055cd.
+NEXT report scoped owner release; no migration, new account, new tenant or
+repeat access setup. Owner runs Git/deployment. Real TEST A ROUTE map failure remains unproven
+and is not fixed by navigation; do not conflate controlled synthetic map rendering with its cause.
+
+## Current diagnostic checkpoint: existing-fleet School service (2026-12-09)
+
+Owner direction supersedes the older Education-onboarding NEXT below: School app is a parallel
+service interface alongside Rider, using the existing operator's fleet and Driver app. Education
+remains a separate tenant; no new tenant, fleet duplication, record transfer, global resource pool
+or modification to existing working application code is authorized. Application company selection
+establishes tenant-scoped application/evidence -> approval -> Driver/person/fleet relationships.
+
+Owner completed EXISTING School controls under Yahooemail at school.eshapp.com/admin, signed in
+as koach2025@gmail.com: selected Yahooemail, Administration, enabled enrollment pilot, granted
+Internal enrollment staff, then separately Reviewer. Owner refreshed and confirmed School routes
+and New school route. Do NOT repeat account recovery, Education setup or these access grants.
+Owner saved TEST A ROUTE: draft,2 students,Homes to schools,2026-12-06..29,07:00–08:30,
+America/New_York. No assignment accepted. This is distinct from Education's saved TEST SCHOOL
+ROUTE DEC; retain both. Owner reported map/Edit not working, then supplied Edit school route form
+through Student1 fields; route field values were not included. Owner could not find Assignment.
+
+Codex automated local browser suite passed (env-free snapshots, synthetic/intercepted data only).
+A separate headed Playwright window could not be made visible to owner despite automation startup;
+Codex closed it. No shared Firefox session access exists; do not claim owner can see an automation
+window merely because it launched. No credentials/session export requested or obtained.
+
+Owner authorized LIVE PUBLIC BUILD comparison and synthetic reproduction, no code changes.
+Executed ignored tmp/school-deployed-editor-check.cjs: browser loads school.eshapp.com public HTML/
+JavaScript/CSS; ALL Supabase/Auth/application API data calls intercepted with synthetic fixtures,
+unknown writes blocked, no real account/session/production route data used. Sandbox network denied;
+approved public-asset run passed. Evidence in tmp/school-deployed-editor-evidence/result.json and
+assignment-mobile.png / assignment-desktop.png / map-card-desktop.png. Screenshots visually checked.
+Actual deployed admin/page-915fda11c95c29dd.js includes Assignment status, Edit school route,
+Show route map and estimated-position disclosure. Features match current source expectations;
+exact deployed Git SHA NOT independently established. Earlier signed-out script-tag scan's missing
+markers was inconclusive, NOT proof of absent deployed code. Response-based collection found them.
+
+Reproduction: existing synthetic2-student draft opens editor and preserves name. Assignment status
+exists and is rendered; after Edit on desktop its top was2253px in a900px viewport (scrollY651).
+It lies below student cards/Add student/Stop order. Driver/vehicle choices appear after assigned
+selection using fixture resources. Mobile414px shows assignment after scroll with no page overflow.
+Edit has no explicit scroll/focus handoff; long form can leave intended controls out of view.
+This proves a discoverability issue in this reproduction, NOT exact owner browser/session cause.
+Map click produced visible inline controlled503 error; retry rendered synthetic stops/geometry and
+distance/time. Basemap/provider response is mocked blank: NOT a street-map/provider/production
+endpoint pass or diagnosis of owner's actual TEST A ROUTE lookup. No browser runtime errors in run.
+No Save/assignment writes invoked. Synthetic resource options do NOT verify current real fleet list
+or willingness. Earlier inventory1 active linked Driver/1 active vehicle/0 willing remains history.
+
+NEXT report bounded findings and recommend discoverable Edit/Assignment navigation separately from
+unproven live map failure. Do not tell owner to recreate routes, repeatedly hunt/scroll or reset
+sign-in. No existing working application source changed; owner approval required before any UX
+implementation. All unrelated uncommitted Admin/VPS/config/docs/stash preserved; main/origin2e055cd.
+Daily execution/tracking remain future scope. Current authorization is diagnosis, not deployment.
+
+## Current resume checkpoint: Education Transportation access PASSED (2026-12-06)
+
+Owner requests this successful path be recorded from Platform through tenant governance to
+operations. This section supersedes the historical blocked-login, disabled-workspace and
+pending-enrollment instructions below. Preserve earlier handoff content and the requested
+documentation-change side note as history; do not resume their superseded NEXT steps.
+
+### What ESH Education is, and the fleet boundary
+
+ESH Education is an ordinary tenant in the original ESH monorepo, not a separate identity system
+or special tenant type. Its tenant_id is9838e911-affe-4382-98c2-81b2e4e98a31. Its active owner is
+ishmaelkosh@gmail.com. Auth user -> person -> membership -> active tenant_owner was verified by
+owner-run production queries, including matching confirmed Auth email and no membership/role expiry.
+That same account also owns Community Hub and THE REAL TEST; shared email is not separate tenant
+passwords. Roles and product enrollments remain tenant-specific. Password is account-scoped.
+
+Same management SOFTWARE does not mean shared resource POOL. Education currently has no Drivers,
+vehicles or Driver applications (last production inventory); Yahooemail retains its existing fleet
+under1ec95f65-0bed-4019-bb0d-96c3914d6989. Education's School Routes lists only Education resources.
+Enabling management did not import or copy Yahooemail's resources. Distinct Education fleet remains
+an option; no tenant merge, ownership transfer, cross-tenant sharing, cloned existing Driver or new
+registry is authorized. Do not repeat the earlier premature restructuring recommendation.
+
+### Successful path: exact accounts, URLs and purpose
+
+1. PLATFORM — https://admin.eshapp.com/platform. Owner signed in as the production Platform
+   administrator platform.admin@email.test (NOT local/VPS admin@example.test). In ESH Education's
+   row, enabled drivers and vehicles and granted Transportation. Owner supplied the resulting row:
+   Transportation granted,6 capabilities enabled, Disable drivers and Disable vehicles. These are
+   driver.management/vehicle.management toggles, NOT app.driver/app.rider. Platform grants which
+   products/capabilities a tenant may use; it does not automatically enroll its owner into operations.
+2. TENANT FOUNDATION — already completed Oct15, NOT repeated now. Education tenant provisioned;
+   invitation sent to ishmaelkosh@gmail.com, accepted06:33:46 UTC. Acceptance created/reused the
+   person's tenant membership and owner role. Current SQL confirmed both active. Do not recreate
+   tenant, invitation, membership or owner role to solve sign-in. Tenant owner can govern product
+   access without already having the product administrator enrollment.
+3. OWNER AUTHENTICATION — governance uses Admin email/password; School staff portal uses email
+   links. Governance password attempt returned Invalid login credentials. Owner requested recovery
+   in the correct ESH Supabase project akoachisjvedvdmwtcvk for ishmaelkosh@gmail.com. Recovery email
+   landed at https://admin.eshapp.com/#, authenticated the owner and showed Education with No
+   operational products available. Recovery session alone did NOT change the password. Do not
+   confuse the expired old Rider/Yahooemail link with this successful recovery.
+4. GOVERNANCE — in that authenticated browser, https://admin.eshapp.com/governance displayed
+   ESH Education, Transportation disabled,0 enrolled. Owner clicked Enable Transportation; then
+   selected existing member ishmaelkosh@gmail.com, Transportation administrator role, reason
+   "Manage ESH Education drivers and vehicles", and Enroll in Transportation. Owner confirmed
+   Transportation enabled and1 enrollment. This enables the tenant workspace and grants that
+   PERSON operational access; it does not enroll one company inside another. Observed audit:
+   workspace.status_changed Dec6 00:56 local and workspace.member_enrolled Dec6 00:59 local.
+5. PASSWORD UPDATE — opening Transportation subsequently required password sign-in. In the SAME
+   authenticated Admin browser, owner opened https://admin.eshapp.com/auth/reset-password, entered
+   and updated a new password. The subsequent Continue to invitation went to a missing-token page;
+   that continuation was unnecessary because the original invitation was already accepted. Owner
+   confirmed password update, then successfully signed in at Transportation with the new password.
+   Never request/store password, recovery link, Auth token or hash. No direct auth.users edit used.
+6. OPERATIONS — https://transportation.eshapp.com, email ishmaelkosh@gmail.com, new password.
+   Owner saw TWO enabled operations: THE REAL TEST and ESH Education, both Transportation
+   administrator. Selected Open Transportation specifically on Education. Owner supplied populated
+   dashboard: Active tenant ESH Education, active profile/member, tenant_owner,1 membership,
+   0 pending invitations,6 enabled capabilities and12 recent audit events. Enabled capabilities:
+   app.admin,driver.management,vehicle.management,tenant.audit,tenant.memberships,tenant.roles.
+   product_session.entered observed Dec6 01:08 local. This is owner-confirmed authenticated
+   administration acceptance; it does not certify every tab, fleet onboarding or school execution.
+
+Hierarchy to retain: PLATFORM grants product -> TENANT owner enables workspace -> existing tenant
+MEMBER enrolled with PRODUCT role -> explicitly enters product operation. Owner and operational
+administrator are separate roles even when held by the same person. Product menu visibility alone
+does not mean every finance/pricing/dispatch capability is enabled. Student pilot admission remains
+its separate program/reviewer gate; do not enable the locked student_transportation workspace.
+
+### Next bounded task and unresolved items
+
+Resume existing Education dashboard, confirm Active tenant ESH Education, then inspect Drivers /
+Applications and Vehicles before proposing the next onboarding step. Preserve the existing school
+route TEST SCHOOL ROUTE DEC: draft,2 synthetic students,Dec4–15,07:00–08:30,America/New_York.
+Map/save acceptance passed at owner-pushed2e055cd. Fleet onboarding, manual school assignment and
+existing Driver School Routes display are NOT yet accepted. Nothing enabled creates fleet by itself.
+No new runtime feature is authorized by this documentation request. Do not assume app.driver must
+be toggled; verify actual Driver admission path before altering it. Do not copy existing Drivers
+across tenants or promise same-person multi-tenant Driver switching without checking selection.
+
+Browser issue remains DEFERRED: Edge showed governance heading only; Firefox existing session
+opened Yahooemail governance, not Education. Same URL but actual identities/session requests were
+not compared. Do not claim a browser bug or missing membership was conclusively diagnosed. Correct
+owner recovery ultimately reached Education. Do not clear working sessions or alter Auth to test.
+Password rejection's original cause is unproven; reset/new-password sign-in succeeded. Dashboard
+recovery default redirected to root rather than password form; document as observed recovery UX,
+not permission to change shared Site URL/callbacks/templates. School-specific email branding remains
+pending. No password reset or grant repeat is required merely to resume this passed checkpoint.
+
+Local main/origin remain2e055cd. Existing migration20261127000100 owner-applied; no new migration,
+Git mutation, deployment or runtime change during this setup investigation. Owner executed the
+production UI grants/activation/enrollment and password recovery. Codex edited documentation only.
+All unrelated uncommitted Admin/VPS/config/scripts/snippets/stash are preserved. Separate eFare/VPS
+project is out of scope. No daily school execution, boarding/handoff, school GPS or payments added.
+
+## Owner-requested break side note: documentation changes and cutoff (2026-12-05)
+
+This is an explicitly requested ADDENDUM to the restored handoff, not a replacement handoff.
+The pre-reconciliation content below is preserved. Its older recommendations and NEXT actions
+must not override the current owner hold and production observations recorded here.
+
+### What was added, removed or left in place
+
+- Codex initially replaced the company/fleet correction checkpoint with an "Authoritative
+  reconciliation: existing tenant enablement" section, then added "Live enablement resumed;
+  browser discrepancy deferred". At the owner's restoration request BOTH additions were removed
+  and the prior company/fleet checkpoint was restored, preserving earlier uncommitted content.
+  That restoration was a targeted documentation edit, not Git checkout/reset or a database rollback.
+- docs/roadmap.md still contains Codex's reconciliation introduction and historical map-status
+  labels. These were NOT reverted. Its disabled-feature/no-entitlement/NOT RUN wording describes
+  the earlier inventory, not the owner's subsequent successful Platform enablement below.
+- docs/architecture/school-route-assignments.md still contains "Reconciled tenant setup;
+  restructuring on hold". It replaced the earlier six-step ownership-transition proposal and
+  updated the Driver connection audit. These edits were NOT reverted. The source-level enablement
+  sequence recorded there is not proof of a successful Education owner sign-in or completed setup.
+- No new handoff file was created. This addendum records the differences so a later session does
+  not mistake assistant recommendations for original decisions or treat restored prose as fresh
+  production evidence. Existing unrelated Admin/VPS/configuration work remains preserved.
+
+### Recommendations cut off; no implementation authorization
+
+The proposed Yahooemail/Education ownership transition was premature and is ON HOLD, even though
+the restored heading below calls it "Accepted". No tenant merge, route/fleet transfer, cross-tenant
+sharing, duplicate existing Driver identity or new fleet registry is authorized. A distinct
+Education fleet remains an option. Do not resume that six-step proposal or manufacture policy
+requirements. Staff manual assignment and the existing Driver app remain the product direction.
+
+### Confirmed break checkpoint
+
+- Original ESH workspace C:\Users\koshi\esh-platform; separate eFare/VPS is not this task.
+  Local main/origin2e055cd; owner-pushed school-route mapping is accepted. Preserve TEST SCHOOL
+  ROUTE DEC (draft,2 synthetic students,Dec4–15,07:00–08:30,America/New_York).
+- Owner ran the inventory successfully in the CORRECT ESH Supabase project. The earlier42P01
+  was owner-confirmed wrong-project execution; no schema repair is indicated.
+- Yahooemail (1ec95f65-0bed-4019-bb0d-96c3914d6989):10 Drivers,4 active,1 active/account-linked
+  and verified,0 willing school Drivers;1 active vehicle,1 current fleet pair,0 school routes.
+- Education (9838e911-affe-4382-98c2-81b2e4e98a31): active tenant,1 current membership,
+  0 Drivers/vehicles/Driver applications,1 non-archived school route. Same public.tenants foundation;
+  empty School lists are consistent with Education having no fleet, not proof of a design defect.
+- Audit: Yahooemail provisioned/invitation accepted July14, Transportation backfill Aug23 and
+  member enrollment Aug25. Education separately provisioned/invitation accepted Oct15, Student
+  program/access configured that day. Original workspace migration backfilled existing eligible
+  Transportation members while newly provisioned tenants start disabled. No global fleet access.
+- Owner subsequently ENABLED driver.management and vehicle.management and GRANTED Transportation
+  for Education through Platform UI. Supplied row confirms6 enabled capabilities, Disable drivers,
+  Disable vehicles and Transportation granted. Do NOT repeat those actions or claim still pending.
+  app.driver/app.rider remain disabled; necessity for the actual school Driver path is unverified.
+- Production Platform administrator username supplied by owner: platform.admin@email.test.
+  It worked in /platform; do not confuse with local/VPS admin@example.test. No password recorded.
+- Firefox, using an existing session, opened admin.eshapp.com/governance scoped to YAHOOEMAIL,
+  Transportation enabled,2 enrolled administrators. That is NOT Education setup acceptance.
+  Pasted page did not show a tenant selector. "Tenant scope locked" is a standard label, not
+  proof of permanent selection lock. Current source lists tenants from that account's active
+  memberships, not the Platform-wide tenant inventory. Firefox's actual identity is unverified.
+- Edge showed only governance heading/description/Sign out. SAME URL worked in Firefox with
+  session history and no new login. Cause unproven; owner explicitly DEFERRED browser investigation.
+  Do not attribute this to cookies, membership or browser defect without comparing actual evidence.
+- Education owner/staff ishmaelkosh@gmail.com previously succeeded with SCHOOL EMAIL-LINK access.
+  Owner's attempted governance sign-in now reported "invalid account"; exact response not captured.
+  Working email-link access does not establish a usable password. Do not repeat password attempts,
+  create an account, reset credentials or grant membership to work around this uncertainty.
+- Education Transportation WORKSPACE activation and administrator ENROLLMENT remain unconfirmed.
+  Enrollment is of a PERSON within a tenant workspace, not enrollment of Education into Yahooemail.
+  Earlier source-level sequence was overstated as a verified end-to-end account path; it was not.
+
+RESUME AFTER OWNER'S BREAK: first reconcile the original provisioning/invitation/authentication
+and tenant-selection implementation to establish how Education's existing owner should access
+its correct context. No more guessed account/screen instructions. Review findings with owner
+before further setup actions. Leave Yahooemail unchanged. Do not repeat completed SQL, Platform
+enablement, route entry or map tests. School assignment/Driver display remain unaccepted; daily
+execution/tracking remain future scope. No new migration or Git/deployment command is needed.
+Codex made documentation-only changes during this investigation; production configuration changes
+above were owner-executed. Preserve all unrelated uncommitted work/stash and live applications.
 
 ## Current objective and checkpoint
 
+### Accepted company/fleet correction — inventory pending (2026-12-05)
+
+Owner AGREED/GO to one operating company/shared original fleet, school transportation as another
+service. Current authorized deliverable is verified ownership inventory + concrete migration plan
+for review; no blind production re-parenting. Original Driver/Admin remain source of fleet records.
+Plan added to architecture/school-route-assignments.md, Accepted correction section: exact-company
+inventory, target staff admission preflight, bounded selected draft-route ownership correction,
+immutable-history preservation/new transfer audit, correct School routes business context,
+owner-reviewed reversible/idempotent application and same-Driver E2E acceptance. No Driver/vehicle/
+ordinary assignment/payment duplication or movement, no blanket cross-company reads.
+No authenticated production DB connection/connector is available to Codex. Owner must run the ONE
+SELECT-only tooling/sql/school-route-fleet-inventory.sql in the existing ESH Supabase project and
+return results. Query syntax/counts already passed isolated fixture test; live ownership remains
+unverified. No completed production inventory, migration, role grant or app correction is claimed.
+NEXT provide simple copy-to-clipboard + SQL Editor run instruction, then use ACTUAL returned UUIDs
+and counts to finish the scoped preflight/migration. Do not ask owner to remember which business
+owns the fleet, repeat setup or perform Git/deployment commands for these research-only files.
+
 ### Current hosted test observation — saved route / map visibility (2026-12-05)
+
+LATEST OWNER DIRECTION: research starts with ORIGINAL ESH Driver app, then follows connection
+to School Routes. Do not ask owner to reconstruct setup from memory. Source audit completed:
+Driver activates existing approved account; auth.user -> person -> driver_profile; vehicle from
+original active driver_vehicle_assignments -> vehicles, managed by ESH Admin. No separate school
+Driver registry. Summary and current_driver_profile_id select existing linked profile (oldest if
+multiple); do not clone Drivers into school business to work around missing choices.
+School read/save + composite FKs all require route tenant to equal Driver/vehicle tenant. Separate
+ESH Education provisioning is explicitly recorded in historical handoff. Fleet-owning production
+tenant and status/link counts are still unverified; likely missing company/provider association
+must not be declared proved solely from code. Driver willingness is not the option-list filter.
+Read-only owner query prepared: tooling/sql/school-route-fleet-inventory.sql. Returns per-company
+counts matching exact dropdown conditions, active original fleet pairs, verified/willing Drivers
+and saved school routes; no child/Driver identity/plate/secret output. Syntax/counts PASS in
+isolated PGlite fixture with original fleet vs separate school business. No production query run.
+NEXT obtain that one SELECT inventory from existing ESH Supabase project, then specify minimal
+connection correction without duplicating/moving fleet or weakening tenant isolation. No runtime,
+schema, auth, role, Git or deployment changes during this audit. Public bundle network inspection
+was user-interrupted before a result; do not claim deployed project equality verified.
+Detailed trace: docs/architecture/school-route-assignments.md, Original Driver app connection audit.
+
+CURRENT ASSIGNMENT BLOCKER: owner found TEST SCHOOL ROUTE DEC in School routes, opened Edit,
+selected Assign to Driver and vehicle. Both dropdowns contain only placeholders. Owner reminds
+that existing ESH Admin manages fleet/Drivers; no duplicate registry should be created. Source
+school_route_workspace already reads the same public.driver_profiles/public.vehicles tables as
+ESH Admin but only selected tenant (ESH Education), active linked Drivers and active vehicles.
+Admin management lists all statuses for its own active tenant. Driver willingness is projected,
+not a read filter, and cannot explain an empty vehicle list. Actual fleet-owning Admin tenant,
+active counts/person links and deployed project match are not yet verified. NEXT identify the
+Active tenant/business shown in existing ESH Admin where fleet is visible; then compare scope/
+status using read-only evidence. Do not strip tenant filters, duplicate/move records, grant access
+or blame opt-in without proof. No runtime or database change for this observation. Preserve saved
+route; navigation checkpoint below is resolved for the owner's current view.
+
+CURRENT MANUAL NAVIGATION: owner is trying to assign the accepted saved route but pasted the
+legacy Transportation requests list; direct /admin?section=routes still reportedly shows no new
+route. Do not infer data loss. Source confirms business-selector changes reset section=requests
+without updating the address bar, so that URL can disagree with the displayed section. Initial
+query prop also does not force section changes for an unchanged identity after client navigation.
+Actual owner action leading to this view is unconfirmed. NEXT on the current staff page select
+ESH Education, then explicitly click School routes in the navigation below Operating business.
+Look for existing TEST SCHOOL ROUTE DEC under Saved routes. If the button/route is absent, collect
+only actual selected business and visible section/load error rather than repeat links/sign-in.
+No runtime change made for this observation. Staff assigns Driver/vehicle; Driver app only records
+willingness and displays assignments. Driver assignment acceptance has not started/passed yet.
+
+HOSTED MAP ACCEPTANCE: owner pushed estimated-preview correction95395a8..2e055cd and responded
+"BOOM!" after the production same-route map retest instruction. Accept as owner-reported map
+display PASS for existing TEST SCHOOL ROUTE DEC. Do not recreate students/addresses/route or
+repeat map troubleshooting. Exact estimated-stop label and Vercel Ready/source were not separately
+provided; do not infer full execution, physical stop verification or Driver assignment acceptance.
+NEXT manual existing willing ESH Education Driver + active vehicle selection and Driver app
+School Routes display. Actual same-company Driver email remains unrecorded; do not guess it.
+Migration is already applied; no DB push or repeated source release needed for this completed fix.
+Lower local-release/unresolved-map instructions are historical and superseded by this acceptance.
 
 LATEST DIAGNOSIS/CORRECTION: owner supplied all four addresses in the saved editor. Read-only
 Mapbox check using the deployed PUBLIC Mapbox configuration confirmed the suspected home address
