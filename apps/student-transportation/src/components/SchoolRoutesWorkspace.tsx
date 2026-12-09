@@ -16,6 +16,7 @@ import { readRequestStudents } from "../lib/customer";
 import { ACCOMMODATIONS } from "../lib/geography";
 import { AddressPicker } from "./GeographicRequest";
 import { SchoolRouteMapPreview } from "./SchoolRouteMapPreview";
+import { SchoolRouteOrderSuggestion } from "./SchoolRouteOrderSuggestion";
 
 type Request = {
   request_id: string;
@@ -488,6 +489,18 @@ export function SchoolRoutesWorkspace({ workspace }: { workspace: StaffWorkspace
                 </ol>
               </details>
             ) : null}
+            {route ? (
+              <SchoolRouteOrderSuggestion
+                key={`${route.route_id}:${route.revision}`}
+                client={client}
+                route={route}
+                disabled={busy}
+                unchanged={JSON.stringify(details) === JSON.stringify(route.details)}
+                onApply={(stops) => update({ stops })}
+              />
+            ) : (
+              <p>Save this route to compare optional stop-order suggestions.</p>
+            )}
             <h3>Assignment</h3>
             <label>
               Assignment status

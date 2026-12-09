@@ -1,10 +1,24 @@
 # Product and Platform Roadmap
 
+Current local feature (2026-12-09): optional School stop-order suggestion/preview implemented with
+explicit acceptance into editor, then separate existing Save. Existing fleet, authorization and
+road-point checks retained; no migration or auto-assignment. Bounded overlapping search windows
+support larger groups without a student-count cap; no global optimum claim. Static driving estimates
+exclude approach, traffic, boarding and school deadlines.22 scoped tests, lint/typecheck, env-free
+Student/Driver builds and browser regression PASS. Production remains89c17aa; owner release pending.
+Owner-confirmed Driver receipt of TEST A ROUTE already PASS. Current checkpoint: session-handoff.md.
+
+Hosted assignment checkpoint (2026-12-09): after owner deployment89c17aa, School portal under
+Yahooemail listed existing Driver/fleet and owner saved TEST A ROUTE assigned to Ish Coach and
+VHUU. Real same-operating-company assignment/card PASS; no duplicated fleet or Education move.
+Next existing Driver app School Routes receipt; map and daily execution not inferred passed.
+
 Current bounded implementation (2026-12-09): owner authorized correction of buried School
 assignment controls. Local saved-card Assign Driver and vehicle action opens/focuses Assignment;
 Edit route opens/focuses Route name. No auto-assignment/save or permission/schema/map changes.
 Lint/syntax, env-free Student/Driver builds and expanded320/414/1024 browser regressions PASS.
-Owner release/hosted acceptance pending; no DB push. Intercepted fixtures, not production account tests.
+Owner committed/pushed89c17aa; Student Ready/hosted acceptance pending; no DB push.
+Intercepted fixtures, not production account tests. Resume existing TEST A ROUTE after deployment.
 Exact checkpoint: session-handoff.md. Education remains separate; existing operator fleet reused.
 
 Current diagnostic checkpoint (2026-12-09): owner now tests School service within the existing

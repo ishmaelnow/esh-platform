@@ -2,7 +2,116 @@
 
 Last updated: 2026-12-09
 
+## Current checkpoint: optional stop-order suggestion implemented locally
+
+Owner approved implementation after the read-only trial below. Saved-route editor now offers
+Suggest stop order, current/proposed driving estimates and stop lists, and a suggested map.
+Use suggested order changes editor stops only; separate Save route uses the existing authorized,
+revision-checked RPC. Driver, vehicle, dates and other fields remain unchanged. Unsaved edits
+disable comparison; editing/closing/changing revision invalidates results. No migration, new
+credentials, fleet duplication, tenant change or ordinary dispatch change. Not committed/deployed.
+
+Read-only POST /api/school-routes/suggest verifies sign-in, school_route_workspace staff access,
+exact tenant/route and expected revision. Saved addresses go through existing road-point checks
+including the 100m road-snap guard before Matrix comparison. Exact searches within windows of
+up to12 stops use overlapping windows for larger groups: bounded heuristic, no student-count cap
+or global-optimum claim. Every pickup precedes its student's drop-off. Full proposed Directions
+duration must beat current duration before acceptance is offered. No write RPC in suggestion.
+
+Limits: static driving estimates exclude Driver approach, live traffic, boarding time and individual
+school deadlines/onboard-time constraints. Staff reviews needs/capacity before saving. No invented
+school policies. The trial address's217m road offset still needs a verified address; no bypass.
+TEST A ROUTE production assignment unchanged; Education remains separate.
+
+Validation PASS:22 scoped unit/API tests (ordering, large groups, safety rejection, final full-route
+comparison, staff/tenant/revision authorization and existing map); Student lint/typecheck; env-free
+Student and Driver production builds; intercepted browser assignment/map/address/Driver regressions
+and suggestion comparison -> accept into editor without write/assignment change. These are fixture
+checks, not authenticated production acceptance. No populated env copied or hosted data changed.
+
+Next owner reviews scoped diff and deploys frontend/API (no DB push), then uses Edit route ->
+Suggest stop order -> review -> Use suggested order -> Save route on identifiable synthetic data
+with valid road points. Confirm saved order appears in existing Driver app; ordinary fleet remains
+unchanged. Prior trial's "no suggestion feature" statement below refers only to that experiment.
+
+## Current trial: optional stop-order comparison, NOT saved (2026-12-09)
+
+Driver receipt PASS: owner supplied TEST A ROUTE in existing Driver app:2 students, assigned VHUU,
+correct dates/times/weekdays and4 ordered pickups/drop-offs. This supersedes Driver-receipt NEXT
+below. No daily trip execution or transport acceptance inferred. Existing saved order is both
+pickups in student-entry order followed by both drop-offs in the same entry order; no optimization.
+
+Owner asked to TRY optional suggestion/preview. Current app has no suggestion button. Codex ran
+an isolated read-only experiment, NOT feature implementation: tmp/school-stop-order-trial.cjs,
+using ONLY4 addresses the owner supplied in chat and the deployed PUBLIC Mapbox configuration
+kept in memory. No populated env/private key/Auth/session/DB read, saved route/assignment write,
+provider setup or deployment. No new tracked application code. Working helper unchanged.
+
+The existing resolveStudentStop booking_preview helper resolved4 addresses; Mapbox directions
+returned200/Ok,1 route,4 waypoints. Its driving-road snap for the first student's school was217m,
+above the EXISTING studentRoadRoute100m limit. Actual helper rejected the baseline. This provides
+a concrete provider-level reproduction of road-point rejection for the supplied address set, not
+an authenticated production request/DB inspection or proof of all historical map failures.
+Do not remove the100m guard or automatically move a saved stop to make the demonstration pass.
+
+To illustrate ordering only, the temporary experiment compared all6 pickup-before-own-drop-off
+sequences using the raw provider geometry, explicitly retaining/flagging the helper rejection.
+Every candidate fails that road-point check. Standalone preview says DO NOT APPLY THIS ORDER.
+No candidate accepted by application or saved. Compared2026-12-09 10:03 UTC, static driving/curb
+profile, no live/departure traffic, Driver origin, school-specific deadlines, boarding/dwell,
+student ride-time limits or capacity/accommodation validation. Do not describe as best operational
+route or full optimization implementation. Future requirements must be supplied, not invented.
+
+Baseline A-pickup,B-pickup,A-dropoff,B-dropoff:22909m/3438s (57.3min).
+Lowest modeled duration: B-pickup,A-pickup,B-dropoff,A-dropoff,21357m/3174s (52.9min),264s (4.4min)
+less. This does not minimize distance or individual student onboard time. All6 results and road
+offset flags in ignored tmp/school-stop-order-trial/comparison.json. Preview HTML at
+tmp/school-stop-order-trial/preview.html shows side-by-side actual provider road GEOMETRY with
+numbered stops, not a street basemap, no embedded keys or apply/save action. Contains supplied
+addresses; keep private/ignored. Standalone browser check PASS:6 comparison rows, prominent
+unverified-point warning, desktop/mobile layout without overflow or external browser requests.
+Screenshots preview-desktop.png / preview-mobile.png; desktop visually inspected. Initial
+verification's exact non-ASCII text selector failed; ASCII marker-based check passed. No app bug
+or provider retry inferred from that diagnostic selector error.
+
+NEXT show this isolated preview and its limits; owner review before any suggestion feature or
+order application. Actual school entrance/loading street for the217m road offset remains
+unverified; do not invent coordinates. TEST A ROUTE remains assigned unchanged. Education and
+ordinary ride-hailing untouched. Owner performs all Git/deployment/production mutation commands.
+
 ## Current authorized correction: direct assignment navigation (2026-12-09)
+
+HOSTED ASSIGNMENT PASS: owner supplied full editor text including Assignment status; after choosing
+assigned, real Driver Ish Coach appeared with "not accepting new school routes" (existing opt-in
+gate, not missing fleet). Owner subsequently reports Route saved and existing TEST A ROUTE card
+assigned,2 students,Homes to schools,Dec6–29,07:00–08:30,America/New_York,Driver Ish Coach and
+vehicle VHUU (plate not retained here). Exact intervening preference action not independently
+captured; do not infer ordinary Online status changed or claim opt-out regression exercised.
+This confirms real same-company fleet choice and persisted assignment response/card under
+Yahooemail; no new Driver/vehicle/tenant, migration or cross-tenant sharing was required.
+NEXT in existing Driver app signed in as Ish Coach -> menu School Routes -> Refresh school routes;
+confirm TEST A ROUTE and assigned vehicle/student stop list. Driver receipt/reload persistence,
+return journey and actual hosted map remain unaccepted. Do not recreate/edit assigned route or
+repeat access setup. Education remains separate. Assignment preparation only, not live execution.
+
+HOSTED CHECK: owner supplied Student and Admin Ready/Production89c17aa. Owner's existing TEST A
+ROUTE card now displays Assign Driver and vehicle; button visibility accepted, click/focus result
+still unconfirmed (owner said "that is all it displays" without clarifying whether clicked).
+Codex re-ran public deployed-build synthetic test with new button: draft route direct action PASS,
+Assignment status focused at427px in900px viewport, state remains draft; no real user/data/API
+access. New deployed page bundle05dad0bbd1bf9a0b matches presence of new action; map error/retry
+fixture still passes. This is NOT proof of owner browser/session behavior. No new source change
+or push needed. Next distinguish draft Assignment dropdown from Driver/Vehicle fields: latter
+appear only after user explicitly chooses assigned. Do not claim owner's actual assignment PASS.
+
+OWNER RELEASE: staged check clean, expected6 files committed/pushed as89c17aa,
+main2e055cd..89c17aa -> origin/main, confirmed by supplied Git output. No database push needed.
+Student Vercel Ready at89c17aa and hosted navigation acceptance are NOT yet confirmed. NEXT owner
+confirms esh-platform-student-transportation Ready/Production at89c17aa, preserves unsaved entries,
+reloads School staff portal -> Yahooemail -> School routes -> EXISTING TEST A ROUTE -> Assign
+Driver and vehicle. Confirm Assignment status focused/in view with saved draft unchanged; then
+Edit route focuses Route name. Do not recreate route/students, repeat source push/migration or
+claim map issue fixed. Older main/origin2e055cd/local-release-pending references are superseded.
 
 Owner explicitly requested FIX THAT SPECIFIC ISSUE after deployed synthetic diagnosis below.
 This authorizes the bounded School editor UX correction, superseding no-code-change direction

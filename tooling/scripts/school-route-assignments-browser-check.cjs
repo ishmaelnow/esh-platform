@@ -165,6 +165,41 @@ async function main() {
       r.fulfill({ json: { version: 8, sources: {}, layers: [] } }),
     );
     await context.route("https://events.mapbox.com/**", (r) => r.fulfill({ json: {} }));
+    await context.route("http://127.0.0.1:3027/api/school-routes/suggest", async (r) => {
+      const source = routes[0];
+      assert.equal(r.request().postDataJSON().revision, source.revision);
+      const order = [
+        ...source.details.stops.filter((s) => s.kind === "pickup").reverse(),
+        ...source.details.stops.filter((s) => s.kind === "dropoff"),
+      ];
+      const preview = (sequence, seconds) => ({
+        stops: sequence.map((s, i) => ({
+          address: `TEST STOP ${i}`,
+          latitude: 40 + i / 1000,
+          longitude: -75 - i / 1000,
+        })),
+        route: {
+          geometry: {
+            type: "LineString",
+            coordinates: [
+              [-75, 40],
+              [-75.1, 40.1],
+            ],
+          },
+          distanceMeters: 1000,
+          durationSeconds: seconds,
+        },
+      });
+      await r.fulfill({
+        json: {
+          revision: source.revision,
+          improved: true,
+          order,
+          current: preview(source.details.stops, 600),
+          suggested: preview(order, 500),
+        },
+      });
+    });
     await context.route("http://127.0.0.1:3027/api/school-routes/preview", async (r) => {
       const attempt = ++mapRequests;
       const body = r.request().postDataJSON();
@@ -377,6 +412,23 @@ async function main() {
       assert.ok(nameBounds && nameBounds.y >= 0 && nameBounds.y + nameBounds.height < 700);
     }
     await page.setViewportSize({ width: 414, height: 896 });
+    await page.getByRole("button", { name: "Suggest stop order", exact: true }).click();
+    const comparison = page.getByLabel("Stop-order comparison", { exact: true });
+    await expect(comparison).toBeVisible();
+    await expect(comparison.getByText("Estimated saving:", { exact: false })).toBeVisible();
+    await comparison.getByRole("button", { name: "Use suggested order", exact: true }).click();
+    await expect(
+      page.getByRole("button", { name: "Suggest stop order", exact: true }),
+    ).toBeDisabled();
+    assert.equal(calls.length, 2, "Accepting a suggestion must not save");
+    assert.equal(
+      JSON.stringify(routes),
+      beforeAssignmentNavigation,
+      "Saved assignment must remain unchanged",
+    );
+    await expect(page.getByLabel("Driver", { exact: true })).toHaveValue(driverId);
+    await expect(page.getByLabel("Vehicle", { exact: true })).toHaveValue(vehicleId);
+    await savedCard.getByRole("button", { name: "Edit route", exact: true }).click();
     await savedCard.getByRole("button", { name: "Assign Driver and vehicle", exact: true }).click();
     const assignmentEvidence = path.join(root, "tmp/school-assignment-evidence");
     fs.mkdirSync(assignmentEvidence, { recursive: true });

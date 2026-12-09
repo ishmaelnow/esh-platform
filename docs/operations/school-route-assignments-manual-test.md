@@ -1,5 +1,30 @@
 # School route assignments — first delivery
 
+## Optional stop-order comparison acceptance (local feature, release pending)
+
+No database migration. Owner deploys the scoped application change first. Use a clearly identified
+synthetic route under the existing fleet-owning company; do not recreate access or Education.
+
+1. School routes -> existing route -> Edit route. Before changing fields, select Suggest stop order
+   below Stop order. Confirm loading then current/proposed estimates and ordered stops, or a useful
+   failure/no-faster-result message. A suggestion is optional; manual ordering remains available.
+2. Confirm every pickup precedes that student's drop-off. Review school arrival times, onboard
+   needs and capacity yourself. Times exclude Driver approach, live traffic and boarding.
+3. Keep current order closes comparison without saving. Retry comparison; Use suggested order
+   changes editor only. Confirm Driver, vehicle and service dates remain unchanged. Saved card and
+   Driver app must still show the previous order until Save route succeeds.
+4. Save route explicitly, refresh and confirm order persistence and existing Driver receipt.
+   Restore original order if the synthetic assignment remains in use. Do not alter willingness.
+5. Changing editor details must disable suggestions and discard old results until saved. A stale
+   saved revision must ask for refresh rather than applying a result to a different revision.
+6. Provider failure, unreachable roads, malformed response, or road-point rejection must retain
+   saved route and assignment. TEST A ROUTE's previously observed217m offset is expected to fail
+   until its actual street entrance is verified; do not weaken the existing100m check.
+
+Automated fixture check: node tooling/scripts/school-route-assignments-browser-check.cjs.
+Scoped tests cover school-stop-order, school-order-preview and school-routes suggest/preview APIs.
+Fixture checks do not establish authenticated production acceptance or live trip execution.
+
 ## Assignment navigation correction (2026-12-09; local, not deployed)
 
 Existing Yahooemail test route: TEST A ROUTE, draft,2 students,Dec6–29,07:00–08:30,

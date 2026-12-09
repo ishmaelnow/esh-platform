@@ -1,5 +1,22 @@
 # Company-managed school routes
 
+## Optional stop-order suggestions (2026-12-09)
+
+Saved routes offer an optional driving-time comparison. The authenticated read-only suggestion
+endpoint reuses the staff workspace authorization and requires the exact tenant/route revision.
+It reads saved addresses only, checks existing road-point proximity, and uses directed driving
+Matrix durations to search precedence-preserving windows of at most12 stops. Overlapping windows
+bound work for larger routes without adding a student cap. Every pickup stays before that student's
+drop-off. The final complete Directions route must be faster than the current route; otherwise
+the current order remains. This heuristic is not a promise of globally optimal routing.
+
+Comparison shows both sequences/estimates and the suggested map. Explicit Use suggested order
+updates only editor stops; separate Save route retains existing authorization, audit and concurrency
+contracts. Unsaved editor changes disable comparison and invalidate results. No automatic writes,
+assignment changes, new SQL, or changes to existing Driver/Rider execution. No unsafe road-snap
+bypass. Staff must review arrival deadlines, student needs and capacity; estimates exclude approach,
+live traffic and boarding. Existing manual ordering remains available on provider failure.
+
 Owner-approved direction, 2026-11-27. This supersedes district-administration assumptions for
 the normal company workflow. School transportation is an additional ESH service using existing
 Driver accounts and fleet records. It does not replace ordinary ride-hailing.
