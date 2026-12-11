@@ -46,7 +46,20 @@ export function readSchoolRoutePreview(value: unknown): SchoolRoutePreview {
     value.route.distanceMeters < 0 ||
     typeof value.route.durationSeconds !== "number" ||
     !Number.isFinite(value.route.durationSeconds) ||
-    value.route.durationSeconds < 0
+    value.route.durationSeconds < 0 ||
+    (value.route.roadPointOffsets !== undefined &&
+      (!Array.isArray(value.route.roadPointOffsets) ||
+        value.route.roadPointOffsets.some(
+          (offset: unknown) =>
+            !object(offset) ||
+            typeof offset.stopIndex !== "number" ||
+            !Number.isInteger(offset.stopIndex) ||
+            offset.stopIndex < 0 ||
+            offset.stopIndex >= (value.stops as unknown[]).length ||
+            typeof offset.distanceMeters !== "number" ||
+            !Number.isFinite(offset.distanceMeters) ||
+            offset.distanceMeters <= 100,
+        )))
   )
     throw Error("Map preview unavailable. Please retry.");
   return value as unknown as SchoolRoutePreview;

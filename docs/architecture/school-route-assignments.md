@@ -1,5 +1,20 @@
 # Company-managed school routes
 
+## School planning road-point offsets (2026-12-11)
+
+Company School route map/suggestion previews explicitly opt into planning_preview routing.
+Valid returned geometry is no longer discarded solely because a waypoint is over100m from its
+geocoded point. Route metadata carries zero-based stopIndex/distanceMeters offsets; the client
+validates these and displays the affected stop and approximate distance in current/proposed
+comparisons and saved-card maps. Distances round upward for disclosure. Original addresses,
+geocoded markers, assignments and saved route details are not rewritten or implicitly approved.
+This is a planning estimate, not certification of the provider's road-access point.
+
+Existing reviewed Student routing defaults to its unchanged100m rejection. Invalid/missing waypoint
+distances, invalid geometry, and absent provider routes remain errors in both modes. No unlimited
+retry, guessed entrance, arbitrary replacement radius, database migration or new credentials.
+Overlapping road chunks translate offsets to full-route indices and deduplicate shared boundaries.
+
 ## Optional stop-order suggestions (2026-12-09)
 
 Saved routes offer an optional driving-time comparison. The authenticated read-only suggestion

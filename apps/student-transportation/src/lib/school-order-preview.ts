@@ -16,7 +16,13 @@ async function road(stops: StudentStop[], token: string, signal: AbortSignal, or
   for (let i = 0; i < stops.length - 1; i += 20) {
     let part: StudentRoadRoute;
     try {
-      part = await studentRoadRoute(stops.slice(i, i + 21), token, signal, origin);
+      part = await studentRoadRoute(
+        stops.slice(i, i + 21),
+        token,
+        signal,
+        origin,
+        "planning_preview",
+      );
     } catch (error) {
       if (
         error instanceof Error &&
@@ -33,6 +39,11 @@ async function road(stops: StudentStop[], token: string, signal: AbortSignal, or
     );
     route.distanceMeters += part.distanceMeters;
     route.durationSeconds += part.durationSeconds;
+    route.roadPointOffsets ??= [];
+    for (const offset of part.roadPointOffsets ?? []) {
+      if (!route.roadPointOffsets.some((v) => v.stopIndex === i + offset.stopIndex))
+        route.roadPointOffsets.push({ ...offset, stopIndex: i + offset.stopIndex });
+    }
   }
   return { stops, route };
 }
@@ -78,7 +89,7 @@ export async function schoolOrderPreview(
   signal: AbortSignal,
   origin: string,
 ) {
-  // Validate the existing road points first. Never bypass the existing 100m snap guard.
+  // Planning previews disclose road-point offsets without changing or approving saved addresses.
   const current = await road(stops, token, signal, origin);
   const order = details.stops.map((_, i) => i);
   for (let start = 0; start < order.length - 1; start += 6) {

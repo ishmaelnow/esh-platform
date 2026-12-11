@@ -188,6 +188,7 @@ async function main() {
           },
           distanceMeters: 1000,
           durationSeconds: seconds,
+          roadPointOffsets: [{ stopIndex: 2, distanceMeters: 167 }],
         },
       });
       await r.fulfill({
@@ -233,6 +234,7 @@ async function main() {
             },
             distanceMeters: 1000,
             durationSeconds: 100,
+            roadPointOffsets: [{ stopIndex: 2, distanceMeters: 167 }],
           },
         },
       });
@@ -415,6 +417,10 @@ async function main() {
     await page.getByRole("button", { name: "Suggest stop order", exact: true }).click();
     const comparison = page.getByLabel("Stop-order comparison", { exact: true });
     await expect(comparison).toBeVisible();
+    await expect(
+      comparison.getByText("Approximate road access. Your saved addresses have not changed."),
+    ).toHaveCount(2);
+    await expect(comparison.getByText(/Stop 3: the driving route is 167 metres/)).toHaveCount(2);
     await expect(comparison.getByText("Estimated saving:", { exact: false })).toBeVisible();
     await comparison.getByRole("button", { name: "Use suggested order", exact: true }).click();
     await expect(
@@ -452,6 +458,7 @@ async function main() {
     );
     await savedCard.getByRole("button", { name: "Retry route map", exact: true }).click();
     await expect(mapPanel.locator(".student-route-preview")).toBeVisible();
+    await expect(mapPanel.getByText(/Stop 3: the driving route is 167 metres/)).toBeVisible();
     await expect(mapPanel).toContainText("Proposed road route:");
     await expect(mapPanel).toContainText("Estimated street positions at stops: 2.");
     assert.equal(mapRequests, 3);

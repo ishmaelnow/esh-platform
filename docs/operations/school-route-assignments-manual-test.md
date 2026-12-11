@@ -1,5 +1,19 @@
 # School route assignments — first delivery
 
+## Correct-address map correction (2026-12-11; local, release pending)
+
+After owner deployment, retain TEST A ROUTE's correct addresses and existing assignment. Retry route
+map must show returned geometry instead of rejecting solely for a road offset above100m. It must
+also identify the affected stop and approximate distance; provider estimates can change (latest
+read-only observation166.485m, displayed167m). No address re-entry or new invitation is needed.
+Edit route -> Suggest stop order must continue comparison with the same disclosure on relevant
+current/proposed sequences. Applying still edits stop order only; only Save route persists it.
+Confirm Driver/vehicle/dates unchanged. Missing/unusable routes and malformed responses still fail.
+Reviewed-stop routing outside company School previews must retain its strict100m validation.
+
+This supersedes the historical expectation below that TEST A ROUTE must remain blocked until
+its correct address is changed. Geocoding/driving-network disagreement does not invalidate an address.
+
 ## Optional stop-order comparison acceptance (local feature, release pending)
 
 No database migration. Owner deploys the scoped application change first. Use a clearly identified

@@ -138,7 +138,13 @@ export async function POST(request: Request) {
     for (let i = 0; i < stops.length - 1; i += 20) {
       let part: StudentRoadRoute;
       try {
-        part = await studentRoadRoute(stops.slice(i, i + 21), token, signal, origin);
+        part = await studentRoadRoute(
+          stops.slice(i, i + 21),
+          token,
+          signal,
+          origin,
+          "planning_preview",
+        );
       } catch (error) {
         if (
           error instanceof Error &&
@@ -155,6 +161,11 @@ export async function POST(request: Request) {
       );
       combined.distanceMeters += part.distanceMeters;
       combined.durationSeconds += part.durationSeconds;
+      combined.roadPointOffsets ??= [];
+      for (const offset of part.roadPointOffsets ?? []) {
+        if (!combined.roadPointOffsets.some((v) => v.stopIndex === i + offset.stopIndex))
+          combined.roadPointOffsets.push({ ...offset, stopIndex: i + offset.stopIndex });
+      }
     }
     return reply({ stops, route: combined });
   } catch (error) {

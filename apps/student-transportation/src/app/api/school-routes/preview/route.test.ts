@@ -58,6 +58,26 @@ function request(headers: Record<string, string> = {}) {
   });
 }
 describe("company school route map", () => {
+  it("returns disclosed planning offsets without changing saved route data", async () => {
+    mocks.road.mockResolvedValue({
+      geometry: {
+        type: "LineString",
+        coordinates: [
+          [-75, 40],
+          [-75.1, 40.1],
+        ],
+      },
+      distanceMeters: 1000,
+      durationSeconds: 100,
+      roadPointOffsets: [{ stopIndex: 2, distanceMeters: 167 }],
+    });
+    const response = await POST(request());
+    expect(response.status).toBe(200);
+    const payload = (await response.json()) as { route: { roadPointOffsets: unknown } };
+    expect(payload.route.roadPointOffsets).toEqual([{ stopIndex: 2, distanceMeters: 167 }]);
+    expect(mocks.road.mock.calls[0]?.[4]).toBe("planning_preview");
+    expect(mocks.rpc.mock.calls).toEqual([["school_route_workspace", { t: tenant }]]);
+  });
   beforeEach(() => {
     vi.resetAllMocks();
     vi.stubEnv("NEXT_PUBLIC_STUDENT_ENROLLMENT_ENABLED", "true");

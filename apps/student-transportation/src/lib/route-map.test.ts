@@ -36,6 +36,21 @@ describe("school map response boundary", () => {
       },
     };
     expect(readSchoolRoutePreview(value).stops).toHaveLength(2);
+    expect(
+      readSchoolRoutePreview({
+        ...value,
+        route: { ...value.route, roadPointOffsets: [{ stopIndex: 1, distanceMeters: 167 }] },
+      }).route.roadPointOffsets,
+    ).toHaveLength(1);
+    for (const offset of [
+      { stopIndex: 2, distanceMeters: 167 },
+      { stopIndex: 0, distanceMeters: NaN },
+      { stopIndex: -1, distanceMeters: 167 },
+    ]) {
+      expect(() =>
+        readSchoolRoutePreview({ ...value, route: { ...value.route, roadPointOffsets: [offset] } }),
+      ).toThrow();
+    }
     value.route.geometry.coordinates[0] = [NaN, 40];
     expect(() => readSchoolRoutePreview(value)).toThrow();
   });

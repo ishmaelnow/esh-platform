@@ -1,6 +1,64 @@
 # Session Handoff
 
-Last updated: 2026-12-09
+Last updated: 2026-12-11
+
+## Current correction: School preview100m rejection replaced with disclosure
+
+Owner explicitly authorized fixing the100m rejection. Implemented locally after diagnosis below:
+studentRoadRoute accepts an explicit planning_preview mode, used ONLY by company School saved-card
+map and optional suggestion. Valid returned geometry with >100m road offsets is retained with
+stop-index/distance metadata and visible approximate-access notice. Strict reviewed mode remains
+the default and rejects the same offsets. Saved addresses/assignment/student data untouched.
+No schema, credential, auth, tenant or ordinary dispatch change. Owner has not deployed this fix.
+
+Shared geometry/nonnegative finite waypoint checks still apply. Offset parser validates bounds and
+finite distances. Overlapping chunks adjust/deduplicate full-route indices. Both current/proposed
+orders show their respective notices; acceptance/save remain separate. Do not re-enter correct
+addresses to work around provider discrepancies or claim returned access points physically verified.
+
+Read-only live helper reproduction PASS: same supplied four addresses, corrected actual helper
+returns route and stop3 offset167m (rounded up from166.485); default reviewed helper still rejects.
+No Auth/session/DB/route writes. Ignored diagnostic retains evidence without keys.39 scoped unit/API
+tests PASS, including strict-mode regression and nonblocking preview; Student lint/typecheck PASS.
+Shared Maps lint/typecheck PASS; env-free Student/Driver production builds and browser regressions
+PASS, including visible167m notices in saved map and both comparison sequences, accepted order with
+no implicit save, and retained Driver/vehicle. These are intercepted fixtures, not authenticated
+production acceptance. Diff whitespace check PASS. All unrelated work preserved.
+Next scoped owner release (no DB push), then existing TEST A ROUTE Retry route map
+and Edit -> Suggest stop order without address/assignment changes. Current main/origindcf105e.
+This supersedes the investigation-only/no-implementation boundary and address-change advice below.
+
+## Current checkpoint: correct-address road preview rejection diagnosed (2026-12-11)
+
+Git main/origin now dcf105e, feat(student): add optional stop-order suggestions. Owner sees the
+Suggest stop order control in production; both it and Retry route map return the road rejection.
+Production suggestion acceptance remains blocked; do not repeat deployment/access setup or claim
+the suggestion was applied. Existing assigned TEST A ROUTE and Driver receipt remain accepted.
+
+Owner confirms the address is correct. Earlier advice to change/reselect it was premature. Current
+authorization is read-only investigation, not changing saved data, routing thresholds or code.
+Read-only public provider reproduction using the same four owner-supplied addresses and deployed
+public mapping configuration: all four exact/rooftop matches with routable points. Directions
+returns Ok, one route and valid LineString. The third stop's selected geocoder routable point is
+166.485m from the returned driving waypoint; the other three offsets are below0.03m. Removing curb
+approaches returns the same166.485m result. A diagnostic100m radius yields NoSegment. No changed
+address, fabricated entrance or bypass used. Earlier217m was the Dec9 observation, not today's
+measurement; the reason the provider result changed has not been established.
+
+Mechanism: studentRoadRoute rejects any waypoint offset greater than100m; both School preview
+and suggestion translate its shared validation exception into "No driving route was found ...
+Review their street addresses." This hides a returned route behind misleading address advice.
+The cutoff originated in15166fc8 (legacy reviewed Student geography), not a district policy or
+Mapbox's address-validity rule. For these supplied inputs, the immediate blocker is our cutoff
+combined with a geocoding/driving-network point discrepancy. Exact physical entrance and provider
+map correctness are NOT established. No authenticated route DB/session was inspected.
+
+Evidence: ignored tmp/school-road-point-diagnostic.cjs and .json; no keys saved/printed, no Auth/DB,
+no route writes. Sandbox network failed; approved read-only public provider run succeeded.
+Application source unchanged; unrelated Admin/VPS/config work preserved. Next report diagnosis
+and recommend separate company planning preview behavior (returned geometry plus explicit point
+offset disclosure) from legacy reviewed-stop enforcement. Do not silently widen/delete shared
+threshold, alter actual addresses/assignments or implement before owner accepts bounded correction.
 
 ## Current checkpoint: optional stop-order suggestion implemented locally
 

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { StudentRouteMap } from "@esh-platform/maps/client";
+import { SchoolRoadPointNotice } from "./SchoolRoadPointNotice";
 import type { PlatformSupabaseClient, SchoolRoute } from "@esh-platform/supabase";
 import {
   readSchoolRoutePreview,
@@ -110,12 +111,15 @@ export function SchoolRouteMapPreview({
             </p>
           ) : null}
           {state === "ready" && preview && process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN ? (
-            <StudentRouteMap
-              stops={preview.stops}
-              route={preview.route}
-              accessToken={process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN}
-              caption="Proposed journey in your saved stop order. Map coordinates are navigation suggestions, not a physical stop inspection."
-            />
+            <>
+              <SchoolRoadPointNotice preview={preview} />
+              <StudentRouteMap
+                stops={preview.stops}
+                route={preview.route}
+                accessToken={process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN}
+                caption="Proposed journey in your saved stop order. Map coordinates are navigation suggestions, not a physical stop inspection."
+              />
+            </>
           ) : null}
         </div>
       ) : null}

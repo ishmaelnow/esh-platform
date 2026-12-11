@@ -15,6 +15,7 @@ export type StudentRoadRoute = {
   geometry: { type: "LineString"; coordinates: number[][] };
   distanceMeters: number;
   durationSeconds: number;
+  roadPointOffsets?: { stopIndex: number; distanceMeters: number }[];
 };
 
 // Precise intake stays the default. Company previews may explicitly include provider-estimated
@@ -107,6 +108,7 @@ export async function studentRoadRoute(
   token: string,
   signal: AbortSignal,
   origin?: string,
+  quality: "reviewed" | "planning_preview" = "reviewed",
 ): Promise<StudentRoadRoute> {
   if (
     stops.length < 2 ||
@@ -151,12 +153,24 @@ export async function studentRoadRoute(
     route.distance! <= 0 ||
     route.duration! <= 0 ||
     payload.waypoints?.length !== stops.length ||
-    payload.waypoints.some((w) => !Number.isFinite(w.distance) || w.distance! > 100)
+    payload.waypoints.some(
+      (w) =>
+        !Number.isFinite(w.distance) ||
+        w.distance! < 0 ||
+        (quality === "reviewed" && w.distance! > 100),
+    )
   )
     throw Error("No road route sufficiently close to the selected stops");
   return {
     geometry: route.geometry,
     distanceMeters: Math.round(route.distance!),
     durationSeconds: Math.round(route.duration!),
+    ...(quality === "planning_preview"
+      ? {
+          roadPointOffsets: payload.waypoints.flatMap((w, stopIndex) =>
+            w.distance! > 100 ? [{ stopIndex, distanceMeters: Math.ceil(w.distance!) }] : [],
+          ),
+        }
+      : {}),
   };
 }

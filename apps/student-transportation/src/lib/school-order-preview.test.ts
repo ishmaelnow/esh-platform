@@ -64,7 +64,7 @@ beforeEach(() => {
   });
 });
 afterEach(() => vi.unstubAllGlobals());
-it("preserves the road-point safety rejection before matrix requests", async () => {
+it("rejects unusable provider geometry before matrix requests", async () => {
   const f = fixture();
   mocks.road.mockRejectedValue(Error("No road route sufficiently close to the selected stops"));
   await expect(
@@ -77,6 +77,23 @@ it("preserves the road-point safety rejection before matrix requests", async () 
     ),
   ).rejects.toThrow("Review their street addresses");
   expect(mocks.fetch).not.toHaveBeenCalled();
+});
+it("continues comparison with disclosed offsets and opts into preview routing only", async () => {
+  const f = fixture();
+  mocks.road.mockResolvedValue({
+    ...road(600),
+    roadPointOffsets: [{ stopIndex: 2, distanceMeters: 167 }],
+  });
+  const result = await schoolOrderPreview(
+    f.details,
+    f.stops,
+    "TEST",
+    new AbortController().signal,
+    "http://localhost",
+  );
+  expect(result.current.route.roadPointOffsets).toEqual([{ stopIndex: 2, distanceMeters: 167 }]);
+  expect(mocks.fetch).toHaveBeenCalled();
+  expect(mocks.road.mock.calls[0]?.[4]).toBe("planning_preview");
 });
 it("supports larger groups with bounded windows and existing road chunks", async () => {
   const f = fixture(25);

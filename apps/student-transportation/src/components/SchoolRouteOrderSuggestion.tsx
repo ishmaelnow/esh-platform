@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { StudentRouteMap } from "@esh-platform/maps/client";
+import { SchoolRoadPointNotice } from "./SchoolRoadPointNotice";
 import {
   schoolRouteIssue,
   schoolStopAddress,
@@ -171,6 +172,7 @@ export function SchoolRouteOrderSuggestion({
         <div aria-label="Stop-order comparison">
           <h4>Current order · {(comparison.current.route.durationSeconds / 60).toFixed(1)} min</h4>
           {list(route.details.stops)}
+          <SchoolRoadPointNotice preview={comparison.current} />
           {comparison.improved ? (
             <>
               <h4>
@@ -186,6 +188,7 @@ export function SchoolRouteOrderSuggestion({
                 min. This is a suggestion, not a guarantee of the fastest possible route.
               </p>
               {list(comparison.order)}
+              <SchoolRoadPointNotice preview={comparison.suggested} />
               {process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN ? (
                 <StudentRouteMap
                   stops={comparison.suggested.stops}

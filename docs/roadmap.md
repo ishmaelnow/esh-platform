@@ -1,5 +1,11 @@
 # Product and Platform Roadmap
 
+Current correction (2026-12-11): owner authorized fixing the100m company School preview rejection.
+Local maps/suggestions now retain valid route geometry with stop-specific road-offset disclosure;
+addresses/assignments unchanged. Existing reviewed-stop routing remains strict by default. No schema
+change. Same-address live provider/helper reproduction passes preview and still fails reviewed mode.
+Release/verification checkpoint: session-handoff.md; owner Git/deployment remains required.
+
 Current local feature (2026-12-09): optional School stop-order suggestion/preview implemented with
 explicit acceptance into editor, then separate existing Save. Existing fleet, authorization and
 road-point checks retained; no migration or auto-assignment. Bounded overlapping search windows

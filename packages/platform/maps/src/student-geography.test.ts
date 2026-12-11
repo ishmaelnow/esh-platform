@@ -137,4 +137,69 @@ describe("Student precision and proposed road routes", () => {
       "sufficiently close",
     );
   });
+  it("discloses large offsets in planning previews while keeping reviewed routing strict", async () => {
+    const fetcher = vi.fn().mockImplementation(() =>
+      Promise.resolve(
+        Response.json({
+          waypoints: [{ distance: 166.485 }, { distance: 0 }],
+          routes: [
+            {
+              distance: 1000,
+              duration: 200,
+              geometry: {
+                type: "LineString",
+                coordinates: [
+                  [-75, 40],
+                  [-75.1, 40.1],
+                ],
+              },
+            },
+          ],
+        }),
+      ),
+    );
+    vi.stubGlobal("fetch", fetcher);
+    const stops = [{ ...hint }, { ...hint }] as StudentStop[];
+    const before = JSON.stringify(stops);
+    await expect(studentRoadRoute(stops, "test", signal)).rejects.toThrow("sufficiently close");
+    const preview = await studentRoadRoute(stops, "test", signal, undefined, "planning_preview");
+    expect(preview.roadPointOffsets).toEqual([{ stopIndex: 0, distanceMeters: 167 }]);
+    expect(preview.durationSeconds).toBe(200);
+    expect(JSON.stringify(stops)).toBe(before);
+  });
+  it.each([NaN, -1])(
+    "still rejects invalid waypoint offsets in planning previews: %s",
+    async (distance) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+          Response.json({
+            waypoints: [{ distance }, { distance: 0 }],
+            routes: [
+              {
+                distance: 1000,
+                duration: 200,
+                geometry: {
+                  type: "LineString",
+                  coordinates: [
+                    [-75, 40],
+                    [-75.1, 40.1],
+                  ],
+                },
+              },
+            ],
+          }),
+        ),
+      );
+      await expect(
+        studentRoadRoute(
+          [hint, hint] as StudentStop[],
+          "test",
+          signal,
+          undefined,
+          "planning_preview",
+        ),
+      ).rejects.toThrow();
+    },
+  );
 });
