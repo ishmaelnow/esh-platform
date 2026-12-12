@@ -1,6 +1,44 @@
 # Session Handoff
 
-Last updated: 2026-12-11
+Last updated: 2026-12-12
+
+## Current work: Driver School assignment route map
+
+Owner confirms hosted School map now works with offset disclosure and suggestion shows56.7min
+current vs53.0min candidate (pickup SECOND SECOND first). Owner clicked Save; subsequently confirms
+the route is visible in Driver app. Exact reordered Driver stop-list persistence was not separately
+supplied. Earlier transient Driver load failure is not current evidence of unassignment. Owner also
+successfully used existing Admin Dispatch End trip as Admin; no code change for that operation.
+Future role-based whole-platform user manual discussed, explicitly not started.
+
+Owner authorized adding a map to existing Driver School assignment. Implemented locally: each card
+has Show route map with loading/error/retry; numbered stops follow SAVED assignment order, existing
+StudentRouteMap geometry/estimates and explicit road-point offset/estimated-position disclosures.
+No offer, trip start/complete, live tracking, optimization, preference change, or assignment write.
+Same existing public Mapbox configuration; no new provider, migration, credentials or auth scheme.
+
+New Driver POST /api/school-routes/preview uses verified current account and existing
+my_driver_school_routes projection, only assigned route and expected revision. Reads saved addresses
+only; no arbitrary browser coordinates/company or service-role query. Fresh authorization before
+each map request; stale revision asks Refresh school routes. No-store response; abort/ignore stale
+client requests on revision/account/tenant change/unmount. Assignment polling removes unavailable
+cards. Company map geocoding/response validation promoted to shared maps package; Student wrappers
+retain existing imports/contracts. Shared StudentRouteMap numbered markers opt-in; other callers
+unchanged. Ordinary Rider/Driver trip map and reviewed-stop strict routing remain unchanged.
+
+Validation complete:60 scoped tests PASS (Driver access/revision/read-only, School regressions,
+shared50-stop chunks/offsets); Driver typecheck, changed Driver source lint, Student lint, shared
+Maps lint/typecheck PASS; env-free Student/Driver production builds PASS. Broad Driver lint has
+pre-existing generated native/public JS project-service errors; no unrelated lint config changed.
+Browser fixture rerun PASS after narrowing alert selector to avoid Next page announcer collision:
+Driver map failure/retry/geometry and167m notice, assignment unchanged, mobile320/414/1024 without
+overflow, existing staff maps/suggestions and Driver preference/display regressions.414px screenshot
+visually inspected at tmp/school-assignment-evidence/driver-414.png. Provider basemap is mocked;
+this is not authenticated production map acceptance. Diff whitespace check PASS.
+No production/session/data changes; main/origin0ae0b3c, owner performs all Git/deployment.
+Next scoped release; owner deploys Driver then School Routes -> existing
+TEST A ROUTE -> Show route map. Confirm actual saved order/offset disclosure with assignment intact.
+The older local/not-deployed states below are historical; owner supplied hosted map/suggestion PASS.
 
 ## Current correction: School preview100m rejection replaced with disclosure
 

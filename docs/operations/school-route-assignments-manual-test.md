@@ -1,5 +1,20 @@
 # School route assignments — first delivery
 
+## Driver School map acceptance (2026-12-12; local, release pending)
+
+After owner deploys Driver, use the existing assigned Driver account. Open menu -> School Routes
+-> Refresh school routes -> existing TEST A ROUTE -> Show route map. Do not recreate students,
+change willingness or go Online for this test. Confirm numbered markers follow the saved list,
+pickup/drop-off order, road geometry, estimated distance/time and approximate road-access notice.
+Provider estimates may vary; do not require an exact duration or offset from a previous response.
+
+Check narrow mobile width and map controls. Provider failure must give Retry route map within
+that card while retaining stops/vehicle. Refresh must show current assignment; changed revision
+must discard the previous preview and require a fresh map. Unassigned/archived/other-Driver routes
+must not be accessible through the map endpoint. Viewing has no save/preference/trip lifecycle action.
+No database push or new environment variable; existing Driver public mapping configuration is used.
+Fixture regression command remains node tooling/scripts/school-route-assignments-browser-check.cjs.
+
 ## Correct-address map correction (2026-12-11; local, release pending)
 
 After owner deployment, retain TEST A ROUTE's correct addresses and existing assignment. Retry route

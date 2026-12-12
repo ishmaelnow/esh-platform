@@ -504,6 +504,38 @@ async function main() {
     const driverPage = await driverContext.newPage();
     const { setupDriverPreview } = require("../../tests/fixtures/driver-preview.cjs");
     await setupDriverPreview(driverPage);
+    let driverMapRequests = 0;
+    await driverPage.route("**/api/school-routes/preview", async (r) => {
+      const route = routes.find((route) => route.state === "assigned");
+      assert.equal(r.request().postDataJSON().routeId, route.route_id);
+      assert.equal(r.request().postDataJSON().revision, route.revision);
+      if (++driverMapRequests === 1)
+        return r.fulfill({
+          status: 503,
+          json: { message: "Road routing unavailable. Please retry." },
+        });
+      return r.fulfill({
+        json: {
+          stops: route.details.stops.map((s, i) => ({
+            address: `TEST STOP ${i}`,
+            latitude: 40 + i / 1000,
+            longitude: -75 - i / 1000,
+          })),
+          route: {
+            geometry: {
+              type: "LineString",
+              coordinates: [
+                [-75, 40],
+                [-75.1, 40.1],
+              ],
+            },
+            durationSeconds: 300,
+            distanceMeters: 1000,
+            roadPointOffsets: [{ stopIndex: 2, distanceMeters: 167 }],
+          },
+        },
+      });
+    });
     await driverPage.route("https://api.mapbox.com/**", (r) =>
       r.fulfill({ json: { version: 8, sources: {}, layers: [] } }),
     );
@@ -529,6 +561,20 @@ async function main() {
     await expect(driverPage.getByText("TEST FLEXIBLE ROUTE", { exact: true })).toBeVisible();
     await driverPage.getByText("Students and stops", { exact: true }).click();
     await expect(driverPage.getByText("Pick up TEST CHILD 3", { exact: true })).toBeVisible();
+    await driverPage.getByRole("button", { name: "Show route map", exact: true }).click();
+    await expect(
+      driverPage
+        .getByRole("region", { name: "TEST FLEXIBLE ROUTE route map", exact: true })
+        .getByRole("alert"),
+    ).toContainText("Road routing unavailable");
+    await driverPage.getByRole("button", { name: "Retry route map", exact: true }).click();
+    const driverMap = driverPage.getByRole("region", {
+      name: "TEST FLEXIBLE ROUTE route map",
+      exact: true,
+    });
+    await expect(driverMap.locator(".student-route-preview")).toBeVisible();
+    await expect(driverMap.getByText(/Stop 3: the driving route is 167 metres/)).toBeVisible();
+    assert.equal(calls.length, 2, "Driver map must not save or change assignment");
     for (const width of [320, 414, 1024]) {
       await driverPage.setViewportSize({ width, height: 896 });
       assert.ok(

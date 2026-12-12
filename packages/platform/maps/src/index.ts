@@ -1,4 +1,14 @@
 export { resolveStudentStop, studentRoadRoute } from "./student-geography";
+export {
+  resolveSchoolAddresses,
+  schoolRoadPreview,
+  SchoolGeographyFailure,
+} from "./school-route-geography";
+export {
+  readSchoolRoutePreview,
+  schoolRouteMapError,
+  type SchoolRoutePreview,
+} from "./school-route-preview";
 export type { StudentStop, StudentRoadRoute } from "./student-geography";
 export type MapPoint = { latitude: number; longitude: number; label: string };
 

@@ -1,5 +1,11 @@
 # Product and Platform Roadmap
 
+Current Driver improvement (2026-12-12): owner authorized route map on School assignment cards.
+Local read-only map uses saved stop order, existing assigned-Driver authorization and shared mapping,
+with numbered stops, distance/time and road-access warnings. No ordinary ride offers/trip controls,
+new schema or assignment changes. Hosted School map/suggestion PASS; owner saved suggestion and
+confirms Driver receipt. Driver map verification/release checkpoint is in session-handoff.md.
+
 Current correction (2026-12-11): owner authorized fixing the100m company School preview rejection.
 Local maps/suggestions now retain valid route geometry with stop-specific road-offset disclosure;
 addresses/assignments unchanged. Existing reviewed-stop routing remains strict by default. No schema

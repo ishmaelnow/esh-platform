@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { DriverSchoolRouteMap } from "./DriverSchoolRouteMap";
 import {
   readSchoolRoutes,
   schoolStopAddress,
@@ -152,6 +153,7 @@ export function DriverSchoolRoutes({ client }: { client: PlatformSupabaseClient 
               </ol>
             </details>
             <p>Assigned by your company. Staff must explicitly change the Driver or vehicle.</p>
+            <DriverSchoolRouteMap client={client} route={r} />
           </article>
         ))
       )}

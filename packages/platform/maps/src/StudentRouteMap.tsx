@@ -10,12 +10,14 @@ export function StudentRouteMap({
   accessToken,
   reviewed = false,
   caption,
+  numbered = false,
 }: {
   stops: StudentStop[];
   route: StudentRoadRoute;
   accessToken: string;
   reviewed?: boolean;
   caption?: string;
+  numbered?: boolean;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
@@ -38,7 +40,13 @@ export function StudentRouteMap({
       const bounds = new mapboxgl.LngLatBounds();
       stops.forEach((stop, i) => {
         bounds.extend([stop.longitude, stop.latitude]);
-        new mapboxgl.Marker({ color: "#153258" })
+        const marker = numbered ? document.createElement("div") : undefined;
+        if (marker) {
+          marker.textContent = String(i + 1);
+          marker.style.cssText =
+            "width:28px;height:28px;border-radius:50%;background:#153258;color:white;border:2px solid white;display:flex;align-items:center;justify-content:center;font:bold 14px system-ui";
+        }
+        new mapboxgl.Marker(marker ? { element: marker } : { color: "#153258" })
           .setLngLat([stop.longitude, stop.latitude])
           .setPopup(new mapboxgl.Popup().setText(`${i + 1}. ${stop.address}`))
           .addTo(map!);
@@ -63,7 +71,7 @@ export function StudentRouteMap({
       setFailed(true);
     }
     return () => map?.remove();
-  }, [stops, route, accessToken, attempt]);
+  }, [stops, route, accessToken, attempt, numbered]);
   return (
     <div
       className="student-route-preview"
