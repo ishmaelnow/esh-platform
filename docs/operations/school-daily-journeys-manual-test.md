@@ -4,8 +4,9 @@ This is a software-only TEST acceptance of daily recording. Existing production 
 were accepted at `3830a1d`; do not recreate tenants, invitations, fleet, students or map setup.
 Daily journey migration `20261213000100_school_daily_journeys.sql` was applied to the linked remote
 database on 2026-12-21; `supabase migration list --linked` confirmed it in both local and remote
-history. Application source remains local until its reviewed GitHub production release. Current
-test/release status is in `../session-handoff.md`.
+history. Commit `97caeae` was pushed to `main`; GitHub reports successful Driver and Student/School
+Vercel deployments. Authenticated production acceptance remains pending. Current test/release
+status is in `../session-handoff.md`.
 
 ## Release sequence
 
@@ -19,8 +20,8 @@ Only `20261213000100_school_daily_journeys.sql` should be pending. Stop and insp
 list. Review that result before providing/running the real push. The prior assignment migration
 is already owner-applied. Do not reset or reapply previous migrations.
 
-The intended-only preview and migration application are complete. Release the reviewed source
-through the existing GitHub workflow. Confirm Driver and Student Production Ready at that commit.
+The intended-only preview, migration application and source deployment are complete. Confirm Driver
+and Student Production Ready at that commit, then run the authenticated acceptance below.
 No new configuration, service key, Auth setting, notification setup, native binary or provider is
 needed. Keep unrelated Admin/governance/VPS/configuration edits out of feature staging.
 
