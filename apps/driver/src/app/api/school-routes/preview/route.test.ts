@@ -36,11 +36,11 @@ const source = {
     ],
   },
 };
-const request = (revision = 2, headers: Record<string, string> = {}) =>
+const request = (revision = 2, headers: Record<string, string> = {}, extra: object = {}) =>
   new Request("https://driver.test/api/school-routes/preview", {
     method: "POST",
     headers: { authorization: "Bearer TEST", ...headers },
-    body: JSON.stringify({ routeId: id, revision }),
+    body: JSON.stringify({ routeId: id, revision, ...extra }),
   });
 beforeEach(() => {
   vi.resetAllMocks();
@@ -94,4 +94,54 @@ it("handles missing configuration and conceals provider internals", async () => 
   const response = await POST(request());
   expect(response.status).toBe(503);
   expect(await response.text()).not.toContain("PRIVATE");
+});
+
+const journeyId = "00000000-0000-0000-0000-000000000090";
+const journey = () => ({
+  journey_id: journeyId,
+  route_id: id,
+  route_revision: 2,
+  tenant_id: source.tenant_id,
+  driver_profile_id: "TEST DRIVER",
+  vehicle_id: "TEST VEHICLE",
+  driver_label: "TEST DRIVER",
+  vehicle_label: "TEST VAN",
+  service_date: "2026-12-14",
+  time_zone: source.details.timeZone,
+  details: {
+    ...source.details,
+    students: [{ ...source.details.students[0], home: "FROZEN HOME" }],
+  },
+  stop_states: ["pending", "pending"],
+  state: "in_progress",
+  revision: 1,
+  started_at: "2026-12-14T12:00:00Z",
+  finished_at: null,
+});
+it("maps the owned frozen journey after a recurring assignment changes, without writes", async () => {
+  mocks.rpc.mockResolvedValue({ data: { journeys: [journey()], startable: [] } });
+  const response = await POST(request(2, {}, { journeyId, addresses: ["UNTRUSTED HOME"] }));
+  expect(response.status).toBe(200);
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  expect(mocks.rpc.mock.calls).toEqual([["my_school_journeys"]]);
+  expect(mocks.preview.mock.calls[0]?.[0]).toEqual(["FROZEN HOME", "TEST SCHOOL"]);
+});
+it("rejects foreign, mismatched and unavailable daily journeys before mapping", async () => {
+  for (const journeys of [[], [{ ...journey(), route_id: source.tenant_id }]]) {
+    mocks.rpc.mockResolvedValue({ data: { journeys, startable: [] } });
+    expect((await POST(request(2, {}, { journeyId }))).status).toBe(404);
+  }
+  mocks.rpc.mockResolvedValue({ error: { message: "PRIVATE ACCESS FAILURE" } });
+  expect((await POST(request(2, {}, { journeyId }))).status).toBe(403);
+  expect(mocks.preview).not.toHaveBeenCalled();
+});
+it("validates daily snapshot revision, shape and journey identifier", async () => {
+  mocks.rpc.mockResolvedValue({ data: { journeys: [journey()], startable: [] } });
+  expect((await POST(request(1, {}, { journeyId }))).status).toBe(409);
+  expect((await POST(request(2, {}, { journeyId: "invalid" }))).status).toBe(400);
+  mocks.rpc.mockResolvedValue({
+    data: { journeys: [{ ...journey(), stop_states: [] }], startable: [] },
+  });
+  expect((await POST(request(2, {}, { journeyId }))).status).toBe(503);
+  expect(mocks.preview).not.toHaveBeenCalled();
 });

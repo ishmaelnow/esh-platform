@@ -16,6 +16,7 @@ import { readRequestStudents } from "../lib/customer";
 import { ACCOMMODATIONS } from "../lib/geography";
 import { AddressPicker } from "./GeographicRequest";
 import { SchoolRouteMapPreview } from "./SchoolRouteMapPreview";
+import { SchoolJourneyProgress } from "./SchoolJourneyProgress";
 import { SchoolRouteOrderSuggestion } from "./SchoolRouteOrderSuggestion";
 
 type Request = {
@@ -202,7 +203,7 @@ export function SchoolRoutesWorkspace({ workspace }: { workspace: StaffWorkspace
         required.
       </p>
       <p className="notice">
-        Assignment preparation. Daily trip execution and school tracking are not available yet.
+        Drivers can record daily journey progress. Live school tracking is not available yet.
       </p>
       <div className="portal-actions">
         <button disabled={busy || !data} onClick={() => edit(null)}>
@@ -597,6 +598,7 @@ export function SchoolRoutesWorkspace({ workspace }: { workspace: StaffWorkspace
       ) : message ? (
         <p role="status">{message}</p>
       ) : null}
+      {data ? <SchoolJourneyProgress client={client} tenantId={tenantId} /> : null}
       {data ? (
         <div>
           <h3>Saved routes</h3>

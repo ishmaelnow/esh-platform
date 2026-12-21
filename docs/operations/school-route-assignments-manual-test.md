@@ -1,5 +1,9 @@
 # School route assignments — first delivery
 
+Assignment and Driver maps were owner-accepted in production at `3830a1d`. Historical pending
+release instructions below are retained as regression references, not tasks to repeat.
+For the new daily-recording increment, follow [daily journey acceptance](school-daily-journeys-manual-test.md).
+
 ## Driver School map acceptance (2026-12-12; local, release pending)
 
 After owner deploys Driver, use the existing assigned Driver account. Open menu -> School Routes

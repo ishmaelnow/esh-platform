@@ -11,9 +11,11 @@ import type { PlatformSupabaseClient, SchoolRoute } from "@esh-platform/supabase
 export function DriverSchoolRouteMap({
   client,
   route,
+  journeyId,
 }: {
   client: PlatformSupabaseClient;
   route: SchoolRoute;
+  journeyId?: string;
 }) {
   const [preview, setPreview] = useState<SchoolRoutePreview | null>(null);
   const [busy, setBusy] = useState(false),
@@ -30,7 +32,7 @@ export function DriverSchoolRouteMap({
       generation.current++;
       controller.current?.abort();
     };
-  }, [client, route.route_id, route.revision, route.tenant_id]);
+  }, [client, route.route_id, route.revision, route.tenant_id, journeyId]);
   async function show() {
     if (pending.current) return;
     pending.current = true;
@@ -53,7 +55,11 @@ export function DriverSchoolRouteMap({
           "Content-Type": "application/json",
           Authorization: `Bearer ${auth.data.session.access_token}`,
         },
-        body: JSON.stringify({ routeId: route.route_id, revision: route.revision }),
+        body: JSON.stringify({
+          routeId: route.route_id,
+          revision: route.revision,
+          ...(journeyId ? { journeyId } : {}),
+        }),
       });
       const data: unknown = await response.json();
       if (version !== generation.current) return;

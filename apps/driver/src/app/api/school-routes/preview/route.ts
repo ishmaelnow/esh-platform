@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import {
   createAuthenticatedSupabaseClient,
   readSchoolRoutes,
+  readSchoolJourneyDay,
   schoolStopAddress,
 } from "@esh-platform/supabase";
 import { schoolRoadPreview, SchoolGeographyFailure } from "@esh-platform/maps";
@@ -40,6 +41,32 @@ export async function POST(request: Request) {
     const user = await client.auth.getUser();
     if (user.error || !user.data.user?.email_confirmed_at)
       return reply({ message: "Verified sign-in required." }, 401);
+    if ("journeyId" in body) {
+      if (
+        typeof body.journeyId !== "string" ||
+        !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(body.journeyId)
+      )
+        return reply({ message: "Invalid request." }, 400);
+      const result = await client.rpc("my_school_journeys");
+      if (result.error)
+        return reply({ message: "School assignments unavailable. Refresh school routes." }, 403);
+      const journey = readSchoolJourneyDay(result.data).journeys.find(
+        (j) => j.journey_id === body.journeyId && j.route_id === body.routeId,
+      );
+      if (!journey) return reply({ message: "Route unavailable." }, 404);
+      if (journey.route_revision !== body.revision)
+        return reply({ message: "Route changed. Refresh school routes." }, 409);
+      const token = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
+      if (!token) return reply({ message: "Mapping unavailable." }, 503);
+      return reply(
+        await schoolRoadPreview(
+          journey.details.stops.map((s) => schoolStopAddress(journey.details, s).address),
+          token,
+          AbortSignal.any([request.signal, AbortSignal.timeout(45000)]),
+          origin,
+        ),
+      );
+    }
     const result = await client.rpc("my_driver_school_routes");
     if (result.error)
       return reply({ message: "School assignments unavailable. Refresh school routes." }, 403);

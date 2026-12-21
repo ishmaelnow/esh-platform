@@ -41,6 +41,8 @@ export type Database = {
   }
   public: {
     Tables: {
+      school_daily_journeys: { Row: { journey_id: string; tenant_id: string; route_id: string; route_revision: number; driver_profile_id: string; vehicle_id: string; driver_label: string; vehicle_label: string; service_date: string; time_zone: string; details: Json; stop_states: Json; state: "in_progress" | "completed"; revision: number; started_at: string; finished_at: string | null }; Insert: never; Update: never; Relationships: [] }
+      school_daily_events: { Row: { journey_id: string; revision: number; actor_id: string; request_key: string; payload: Json; created_at: string }; Insert: never; Update: never; Relationships: [] }
       student_planning_entities: { Row: { entity_id: string; tenant_id: string; customer_id: string | null; kind: string; reference: string }; Insert: never; Update: never; Relationships: [] }
       student_planning_mutations: { Row: { tenant_id: string; actor_id: string; request_key: string; fingerprint: string; result: Json }; Insert: never; Update: never; Relationships: [] }
       student_planning_versions: { Row: { tenant_id: string; entity_id: string; revision: number; state: string; data: Json; actor_id: string; recorded_at: string; reason: string }; Insert: never; Update: never; Relationships: [] }
@@ -2672,6 +2674,10 @@ export type Database = {
       school_route_workspace: { Args: { t: string }; Returns: Json }
       save_school_route: { Args: { t: string; r: string; expected_revision: number; data_value: Json; state_value: string; driver_value: string | null; vehicle_value: string | null; request_value: string }; Returns: number }
       my_driver_school_routes: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_school_journeys: { Args: Record<PropertyKey, never>; Returns: Json }
+      school_journeys_workspace: { Args: {t:string;service_date_value?:string|null}; Returns: Json }
+      start_my_school_journey: { Args: {route_value:string;expected_revision:number;request_value:string}; Returns: string }
+      update_my_school_journey: { Args: {journey_value:string;expected_revision:number;action_value:string;stop_value:number|null;request_value:string}; Returns: string }
       set_my_school_route_willingness: { Args: { enabled_value: boolean }; Returns: boolean }
       set_my_driver_preorder_settings: { Args: { enabled_value: boolean }; Returns: boolean }
       reserve_my_driver_preorder: { Args: { booking_value: string }; Returns: string }

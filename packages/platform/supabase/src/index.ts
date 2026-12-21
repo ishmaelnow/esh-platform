@@ -2,16 +2,45 @@ import { createClient } from "@supabase/supabase-js";
 import { getPublicSupabaseConfig } from "@esh-platform/config";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Tables, TablesInsert, TablesUpdate } from "./database.types";
-export { SCHOOL_WEEKDAYS, schoolRouteStops, schoolStopAddress, schoolRouteIssue, readSchoolRoutes } from "./school-routes";
-export type { SchoolRouteStudent, SchoolRouteStop, SchoolRouteDetails, SchoolRoute, SchoolRouteWorkspace } from "./school-routes";
+export {
+  SCHOOL_WEEKDAYS,
+  schoolRouteStops,
+  schoolStopAddress,
+  schoolRouteIssue,
+  readSchoolRoutes,
+} from "./school-routes";
+export type {
+  SchoolRouteStudent,
+  SchoolRouteStop,
+  SchoolRouteDetails,
+  SchoolRoute,
+  SchoolRouteWorkspace,
+} from "./school-routes";
+export {
+  readSchoolJourneys,
+  readSchoolJourneyDay,
+  canRecordSchoolStop,
+  schoolJourneyError,
+} from "./school-journeys";
+export type { SchoolJourney, SchoolJourneyDay } from "./school-journeys";
 
 export type { Database, Json, Tables, TablesInsert, TablesUpdate } from "./database.types";
-export { ratingTarget, readRatingLink, readRatingTap, ratingUrl, isRatingNotification } from "./rating-link";
+export {
+  ratingTarget,
+  readRatingLink,
+  readRatingTap,
+  ratingUrl,
+  isRatingNotification,
+} from "./rating-link";
 export type { RatingTarget } from "./rating-link";
 export { tripPhotoResponse } from "./trip-photo";
 export { createTripMessageController, readTripMessages } from "./trip-messages";
 export type { TripMessage, TripMessageState } from "./trip-messages";
-export { createNativePushController, nativePushInstallation, nativePushTapAllowed } from "./native-push";
+export {
+  createNativePushController,
+  nativePushInstallation,
+  nativePushTapAllowed,
+} from "./native-push";
 export type { NativePushBridge, NativePushState } from "./native-push";
 export type {
   CommunityArea,
@@ -44,8 +73,15 @@ export type {
 } from "./workspace.types";
 export type SupabaseAuthSession = Session;
 export { STUDENT_TRANSPORTATION_PRODUCT } from "./student-transportation.types";
-export type { StudentTransportationRole, StudentTransportationLaunchControls } from "./student-transportation.types";
-export type { StudentEnrollment, StudentEnrollmentContact, StudentEnrollmentStatus } from "./student-transportation.types";
+export type {
+  StudentTransportationRole,
+  StudentTransportationLaunchControls,
+} from "./student-transportation.types";
+export type {
+  StudentEnrollment,
+  StudentEnrollmentContact,
+  StudentEnrollmentStatus,
+} from "./student-transportation.types";
 export type PlatformSupabaseClient = SupabaseClient<Database>;
 export type PublicSupabaseClientConfig = {
   url: string;

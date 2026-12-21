@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { randomUUID } = require("node:crypto");
-const { PGlite } = require("../../tmp/native-push-sql/node_modules/@electric-sql/pglite");
+const { PGlite } = require("@electric-sql/pglite");
 const id = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`;
 async function main() {
   const db = new PGlite();
@@ -46,6 +46,12 @@ async function main() {
           __dirname,
           "../../supabase/migrations/20261127000100_school_route_assignments.sql",
         ),
+        "utf8",
+      ),
+    );
+    await db.exec(
+      fs.readFileSync(
+        path.join(__dirname, "../../supabase/migrations/20261213000100_school_daily_journeys.sql"),
         "utf8",
       ),
     );
@@ -162,6 +168,205 @@ async function main() {
     );
     for (const count of [1, 4, 25])
       assert.equal(await save(details(count), { route: randomUUID() }), 1);
+    // Daily execution: actual new migration, no live DB or external services.
+    const dayRoute = randomUUID(),
+      returnDayRoute = randomUUID(),
+      expiredDayRoute = randomUUID(),
+      otherDriverRoute = randomUUID();
+    const today = (
+      await rows("select (now() at time zone 'America/New_York')::date::text as day")
+    )[0].day;
+    const dailyDetails = {
+      ...details(),
+      startDate: today,
+      endDate: today,
+      weekdays: [1, 2, 3, 4, 5, 6, 7],
+    };
+    await actor(12);
+    await rows("select set_my_school_route_willingness(true)");
+    await actor(13);
+    await rows("select set_my_school_route_willingness(true)");
+    await actor(10);
+    await save(dailyDetails, {
+      route: dayRoute,
+      state: "assigned",
+      driver: id(30),
+      vehicle: id(40),
+    });
+    await save(
+      { ...dailyDetails, direction: "return", name: "TEST RETURN JOURNEY" },
+      { route: returnDayRoute, state: "assigned", driver: id(30), vehicle: id(40) },
+    );
+    await save(dailyDetails, {
+      route: otherDriverRoute,
+      state: "assigned",
+      driver: id(31),
+      vehicle: id(40),
+    });
+    const yesterday = (
+      await rows("select ((now() at time zone 'America/New_York')::date-1)::text as day")
+    )[0].day;
+    await save(
+      { ...dailyDetails, startDate: yesterday, endDate: yesterday },
+      { route: expiredDayRoute, state: "assigned", driver: id(30), vehicle: id(40) },
+    );
+    await actor(13);
+    await assert.rejects(
+      rows("select start_my_school_journey($1,1,$2)", [dayRoute, randomUUID()]),
+      /Assigned route unavailable/,
+    );
+    await actor(12);
+    await rows("select set_my_school_route_willingness(false)");
+    const startKey = randomUUID();
+    const start = async (key = startKey, rev = 1) =>
+      (await rows("select start_my_school_journey($1,$2,$3) as id", [dayRoute, rev, key]))[0].id;
+    await assert.rejects(start(randomUUID(), 99), /Route changed/);
+    const daily = await start();
+    await actor(13);
+    await assert.rejects(
+      rows("select start_my_school_journey($1,1,$2)", [otherDriverRoute, randomUUID()]),
+      /vehicle has an active school journey/,
+    );
+    await actor(12);
+    await assert.rejects(
+      rows("select start_my_school_journey($1,1,$2)", [returnDayRoute, randomUUID()]),
+      /Finish your active school journey/,
+    );
+    await assert.rejects(
+      rows("select start_my_school_journey($1,1,$2)", [expiredDayRoute, randomUUID()]),
+      /does not serve today/,
+    );
+    assert.equal(await start(), daily, "same retry never creates a second journey");
+    assert.equal(
+      await start(randomUUID()),
+      daily,
+      "new request for same day also uses the existing journey",
+    );
+    const update = async (action, stop, rev, key = randomUUID()) =>
+      (
+        await rows("select update_my_school_journey($1,$2,$3,$4,$5) as id", [
+          daily,
+          rev,
+          action,
+          stop,
+          key,
+        ])
+      )[0].id;
+    await assert.rejects(update("finish", null, 1), /Resolve every student/);
+    await assert.rejects(update("dropoff", 2, 1), /before drop-off/);
+    await assert.rejects(update("pickup", -1, 1), /Choose a journey stop/);
+    const pickupKey = randomUUID();
+    await update("pickup", 0, 1, pickupKey);
+    assert.equal(await update("pickup", 0, 1, pickupKey), daily);
+    await assert.rejects(update("absent", 1, 1, pickupKey), /Retry details changed/);
+    await assert.rejects(update("absent", 1, 1), /Journey changed/);
+    await actor(13);
+    await assert.rejects(update("absent", 1, 2), /Daily journey unavailable/);
+    assert.equal((await rows("select my_school_journeys() as data"))[0].data.journeys.length, 0);
+    await actor(11);
+    await assert.rejects(
+      rows("select school_journeys_workspace($1)", [id(1)]),
+      /staff access required/,
+    );
+    await actor(10);
+    const staffDay = (await rows("select school_journeys_workspace($1) as data", [id(1)]))[0].data;
+    assert.equal(staffDay.length, 1);
+    assert.equal(staffDay[0].stop_states[0], "picked_up");
+    await save(
+      { ...dailyDetails, name: "TEST REVISED TOMORROW" },
+      { route: dayRoute, rev: 1, state: "archived" },
+    );
+    await actor(12);
+    let snapshot = (await rows("select my_school_journeys() as data"))[0].data.journeys[0];
+    assert.equal(
+      snapshot.details.name,
+      dailyDetails.name,
+      "active snapshot survives recurring edits/archive",
+    );
+    assert.equal(snapshot.driver_profile_id, id(30));
+    assert.equal(await start(), daily, "lost start response recovers even after template archive");
+    await update("absent", 1, 2);
+    snapshot = (await rows("select my_school_journeys() as data"))[0].data.journeys[0];
+    assert.deepEqual(snapshot.stop_states, ["picked_up", "absent", "pending", "absent"]);
+    await assert.rejects(update("absent", 0, 3), /already recorded/);
+    await assert.rejects(update("finish", null, 3), /Resolve every student/);
+    await update("dropoff", 2, 3);
+    const finishKey = randomUUID();
+    await update("finish", null, 4, finishKey);
+    await update("finish", null, 4, finishKey);
+    snapshot = (await rows("select my_school_journeys() as data"))[0].data.journeys[0];
+    assert.equal(snapshot.state, "completed");
+    assert.equal(snapshot.revision, 5);
+    assert.ok(snapshot.finished_at);
+    await assert.rejects(update("pickup", 0, 5), /already finished/);
+    const second = (
+      await rows("select start_my_school_journey($1,1,$2) as id", [returnDayRoute, randomUUID()])
+    )[0].id;
+    assert.notEqual(second, daily, "return journey is a distinct same-day occurrence");
+    for (const [index, stop] of [0, 1].entries())
+      await rows("select update_my_school_journey($1,$2,'absent',$3,$4)", [
+        second,
+        index + 1,
+        stop,
+        randomUUID(),
+      ]);
+    await rows("select update_my_school_journey($1,3,'finish',null,$2)", [second, randomUUID()]);
+    await actor(10);
+    await save(
+      { ...dailyDetails, direction: "return", name: "TEST RETURN JOURNEY" },
+      { route: returnDayRoute, rev: 1, state: "archived" },
+    );
+    await save(
+      { ...dailyDetails, startDate: yesterday, endDate: yesterday },
+      { route: expiredDayRoute, rev: 1, state: "archived" },
+    );
+    assert.equal(
+      (await rows("select school_journeys_workspace($1,$2) as data", [id(1), today]))[0].data[0]
+        .state,
+      "completed",
+    );
+    for (const table of ["school_daily_journeys", "school_daily_events"]) {
+      await assert.rejects(rows(`select * from ${table}`), /permission denied/);
+      await assert.rejects(rows(`delete from ${table}`), /permission denied/);
+    }
+    await db.exec("reset role");
+    for (const role of ["anon", "authenticated", "service_role"]) {
+      await db.exec(`set role ${role}`);
+      await assert.rejects(rows("select * from school_daily_events"), /permission denied/);
+      await assert.rejects(
+        rows("select school_daily_audit(null,'started',null)"),
+        /permission denied/,
+      );
+      await db.exec("reset role");
+    }
+    assert.equal(
+      (
+        await rows("select count(*)::int n from school_daily_events where journey_id=$1", [daily])
+      )[0].n,
+      5,
+    );
+    await assert.rejects(
+      rows("update school_daily_journeys set details='{}' where journey_id=$1", [daily]),
+      /snapshot is immutable/,
+    );
+    await assert.rejects(db.exec("truncate school_daily_events"), /history is immutable/);
+    await assert.rejects(
+      db.exec("update school_daily_events set payload='{}'"),
+      /history is immutable/,
+    );
+    await assert.rejects(db.exec("delete from school_daily_events"), /history is immutable/);
+    await db.exec("set role anon");
+    await assert.rejects(rows("select my_school_journeys()"), /permission denied/);
+    await db.exec("reset role");
+    assert.equal(
+      (
+        await rows(
+          "select count(*)::int n from pg_class where relname in ('school_daily_journeys','school_daily_events') and relrowsecurity",
+        )
+      )[0].n,
+      2,
+    );
+    await actor(10);
     for (const table of [
       "school_routes",
       "school_route_revisions",
@@ -183,7 +388,10 @@ async function main() {
       rows("update school_route_revisions set payload='{}'"),
       /history is immutable/,
     );
-    await assert.rejects(db.exec("truncate school_route_revisions"), /history is immutable/);
+    await assert.rejects(
+      db.exec("truncate school_route_revisions cascade"),
+      /history is immutable/,
+    );
     assert.equal(
       (
         await rows("select count(*)::int n from school_route_revisions where route_id=$1", [
@@ -211,8 +419,21 @@ async function main() {
     await db.exec(`update auth.users set email_confirmed_at=null where id='${id(12)}'`);
     await actor(12);
     await assert.rejects(rows("select my_driver_school_routes()"), /Verified active/);
+    await assert.rejects(rows("select my_school_journeys()"), /Verified active/);
+    await assert.rejects(start(), /Verified active/);
+    await assert.rejects(update("finish", null, 4, finishKey), /Verified active/);
+    await db.exec("reset role");
+    await db.exec(`update auth.users set email_confirmed_at=now() where id='${id(12)}';
+      update tenants set status='suspended' where tenant_id='${id(1)}'`);
+    await actor(12);
+    await assert.rejects(rows("select my_school_journeys()"), /Active Driver/);
+    await actor(10);
+    await assert.rejects(
+      rows("select school_journeys_workspace($1)", [id(1)]),
+      /staff access required/,
+    );
     console.log(
-      "PASS: actual school-route migration, variable group sizes/multiple schools, scoped access, opt-in, sticky manual assignment, retry/revision checks, immutable history and privacy-safe audit.",
+      "PASS: actual assignment and daily-journey migrations; tenant/Driver/anonymous/private-helper denial, verified active identity, one daily route and active Driver/vehicle, retry/revision checks, pickup/absence/drop-off/finish, frozen snapshots, immutable history and privacy-safe audit.",
     );
   } finally {
     await db.close();

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { DriverSchoolRouteMap } from "./DriverSchoolRouteMap";
+import { DriverSchoolJourneys } from "./DriverSchoolJourneys";
 import {
   readSchoolRoutes,
   schoolStopAddress,
@@ -112,9 +113,11 @@ export function DriverSchoolRoutes({ client }: { client: PlatformSupabaseClient 
       </button>
       {message ? <p role="status">{message}</p> : null}
       <p className="upload-message">
-        Assignment preparation only. Daily school trip controls and live school tracking are not
+        Daily school journeys are separate from ordinary ride offers. Live school tracking is not
         available yet.
       </p>
+      {routes ? <DriverSchoolJourneys client={client} routes={routes} /> : null}
+      <h2>Recurring assignments</h2>
       {routes === null ? (
         <p>{message ? "Assignments unavailable." : "Loading school routes…"}</p>
       ) : !routes.length ? (

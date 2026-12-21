@@ -157,12 +157,20 @@ async function main() {
       savedKeys = [],
       calls = [],
       allowed = true;
+    let journey = null,
+      dailyEnabled = false;
     let searchFailed = false,
       slowStarted = false;
     let mapRequests = 0,
       releaseMap;
     await context.route("https://api.mapbox.com/**", (r) =>
-      r.fulfill({ json: { version: 8, sources: {}, layers: [] } }),
+      r.fulfill({
+        json: {
+          version: 8,
+          sources: {},
+          layers: [{ id: "background", type: "background", paint: { "background-color": "#eef2f5" } }],
+        },
+      }),
     );
     await context.route("https://events.mapbox.com/**", (r) => r.fulfill({ json: {} }));
     await context.route("http://127.0.0.1:3027/api/school-routes/suggest", async (r) => {
@@ -291,6 +299,10 @@ async function main() {
               },
             })
           : r.fulfill({ status: 403, json: { message: "denied" } });
+      if (name === "school_journeys_workspace")
+        return allowed
+          ? r.fulfill({ json: journey ? [journey] : [] })
+          : r.fulfill({ status: 403, json: { message: "denied" } });
       if (name === "save_school_route") {
         const args = r.request().postDataJSON();
         savedKeys.push(args.request_value);
@@ -318,7 +330,7 @@ async function main() {
     });
     const page = await context.newPage();
     const errors = [];
-    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("pageerror", (e) => errors.push(e.stack || e.message));
     await page.goto("http://127.0.0.1:3027/admin?section=routes");
     await page.getByRole("button", { name: "New school route", exact: true }).click();
     await page.getByLabel("Route name", { exact: true }).fill("TEST FLEXIBLE ROUTE");
@@ -502,11 +514,105 @@ async function main() {
       serviceWorkers: "block",
     });
     const driverPage = await driverContext.newPage();
+    const driverRequests = [];
+    driverPage.on("request", (request) => driverRequests.push(request.url()));
+    driverPage.on("pageerror", (error) =>
+      errors.push(`${error.stack || error.message}\nRecent requests: ${driverRequests.slice(-25).join("\n")}`),
+    );
+    await driverContext.route("**/*", (r) =>
+      new URL(r.request().url()).hostname === "127.0.0.1" ? r.continue() : r.abort(),
+    );
     const { setupDriverPreview } = require("../../tests/fixtures/driver-preview.cjs");
     await setupDriverPreview(driverPage);
+    let dailyReadFails = false,
+      startFails = true,
+      pickupResponseFails = true;
+    const startKeys = [];
+    const dailyWrites = [];
+    await driverPage.route("**/rest/v1/rpc/my_school_journeys", (r) =>
+      dailyReadFails
+        ? r.fulfill({ status: 403, json: { message: "denied" } })
+        : r.fulfill({
+            json: {
+              journeys: journey ? [journey] : [],
+              startable:
+                dailyEnabled && !journey
+                  ? [
+                      {
+                        route_id: routes[0].route_id,
+                        route_revision: routes[0].revision,
+                        service_date: "2026-12-13",
+                      },
+                    ]
+                  : [],
+            },
+          }),
+    );
+    await driverPage.route("**/rest/v1/rpc/start_my_school_journey", (r) => {
+      assert.equal(r.request().postDataJSON().expected_revision, routes[0].revision);
+      startKeys.push(r.request().postDataJSON().request_value);
+      if (startFails) {
+        startFails = false;
+        return r.abort();
+      }
+      journey = {
+        journey_id: "00000000-0000-0000-0000-000000000090",
+        route_id: routes[0].route_id,
+        route_revision: routes[0].revision,
+        tenant_id: tenant,
+        driver_profile_id: driverId,
+        vehicle_id: vehicleId,
+        driver_label: "TEST DRIVER",
+        vehicle_label: "TEST VAN",
+        service_date: "2026-12-13",
+        time_zone: routes[0].details.timeZone,
+        details: structuredClone(routes[0].details),
+        stop_states: routes[0].details.stops.map(() => "pending"),
+        state: "in_progress",
+        revision: 1,
+        started_at: "2026-12-13T12:00:00Z",
+        finished_at: null,
+      };
+      return r.fulfill({ json: journey.journey_id });
+    });
+    await driverPage.route("**/rest/v1/rpc/update_my_school_journey", (r) => {
+      const args = r.request().postDataJSON();
+      dailyWrites.push(args);
+      assert.equal(args.expected_revision, journey.revision);
+      assert.equal(args.journey_value, journey.journey_id);
+      if (args.action_value === "finish") {
+        assert.ok(journey.stop_states.every((s) => s !== "pending"));
+        journey.state = "completed";
+        journey.finished_at = "2026-12-13T13:00:00Z";
+      } else {
+        const stop = journey.details.stops[args.stop_value];
+        journey.stop_states[args.stop_value] =
+          args.action_value === "pickup"
+            ? "picked_up"
+            : args.action_value === "dropoff"
+              ? "dropped_off"
+              : "absent";
+        if (args.action_value === "absent") {
+          const peer = journey.details.stops.findIndex(
+            (s) => s.studentId === stop.studentId && s.kind === "dropoff",
+          );
+          journey.stop_states[peer] = "absent";
+        }
+      }
+      journey.revision++;
+      if (pickupResponseFails && args.action_value === "pickup") {
+        pickupResponseFails = false;
+        return r.abort();
+      }
+      return r.fulfill({ json: journey.journey_id });
+    });
     let driverMapRequests = 0;
     await driverPage.route("**/api/school-routes/preview", async (r) => {
-      const route = routes.find((route) => route.state === "assigned");
+      const body = r.request().postDataJSON();
+      const route = body.journeyId
+        ? { route_id: journey.route_id, revision: journey.route_revision, details: journey.details }
+        : routes.find((route) => route.state === "assigned");
+      if (body.journeyId) assert.equal(body.journeyId, journey.journey_id);
       assert.equal(r.request().postDataJSON().routeId, route.route_id);
       assert.equal(r.request().postDataJSON().revision, route.revision);
       if (++driverMapRequests === 1)
@@ -536,10 +642,40 @@ async function main() {
         },
       });
     });
-    await driverPage.route("https://api.mapbox.com/**", (r) =>
-      r.fulfill({ json: { version: 8, sources: {}, layers: [] } }),
+    await driverPage.route("https://api.mapbox.com/**", (r) => {
+      const url = new URL(r.request().url());
+      if (url.pathname === "/v4/mapbox.mapbox-traffic-v1.json")
+        return r.fulfill({
+          json: {
+            tilejson: "2.2.0",
+            tiles: ["https://tiles.openfreemap.org/traffic-fixture/{z}/{x}/{y}.pbf"],
+            scheme: "xyz",
+            minzoom: 0,
+            maxzoom: 14,
+          },
+        });
+      if (url.pathname.includes("/traffic-fixture/"))
+        return r.fulfill({ body: Buffer.alloc(0), contentType: "application/x-protobuf" });
+      return r.fulfill({
+        json: {
+          version: 8,
+          sources: {},
+          layers: [{ id: "background", type: "background", paint: { "background-color": "#eef2f5" } }],
+        },
+      });
+    });
+    await driverPage.route("https://tiles.openfreemap.org/**", (r) =>
+      r.fulfill({
+        json: {
+          version: 8,
+          sources: {},
+          layers: [{ id: "background", type: "background", paint: { "background-color": "#eef2f5" } }],
+        },
+      }),
     );
-    await driverPage.route("https://tiles.openfreemap.org/**", (r) => r.abort());
+    await driverPage.route("https://tiles.openfreemap.org/traffic-fixture/**", (r) =>
+      r.fulfill({ body: Buffer.alloc(0), contentType: "application/x-protobuf" }),
+    );
     await driverPage.route("**/rest/v1/rpc/my_driver_school_routes", (r) =>
       r.fulfill({
         json: { willing, routes: routes.filter((route) => route.state === "assigned") },
@@ -584,6 +720,121 @@ async function main() {
     }
     await driverPage.setViewportSize({ width: 414, height: 896 });
     await driverPage.screenshot({ path: path.join(evidence, "driver-414.png"), fullPage: true });
+    dailyEnabled = true;
+    const assignmentsBeforeDaily = JSON.stringify(routes);
+    const dailyPanel = driverPage.getByRole("region", {
+      name: "Daily school journeys",
+      exact: true,
+    });
+    await dailyPanel.getByRole("button", { name: "Refresh daily journeys", exact: true }).click();
+    await dailyPanel.getByRole("button", { name: "Start route", exact: true }).click();
+    await expect(dailyPanel.getByRole("status")).toContainText("could not be confirmed");
+    await expect(dailyPanel.getByRole("button", { name: "Start route", exact: true })).toHaveCount(
+      0,
+    );
+    await dailyPanel.getByRole("button", { name: "Refresh daily journeys", exact: true }).click();
+    await dailyPanel.getByRole("button", { name: "Start route", exact: true }).click();
+    await expect(
+      dailyPanel.getByRole("button", { name: "Finish route", exact: true }),
+    ).toBeDisabled();
+    assert.equal(startKeys.length, 2, "both explicit start attempts reached the server");
+    assert.equal(startKeys[0], startKeys[1], "unchanged start retry retains its request key");
+    await expect(
+      dailyPanel.getByRole("button", { name: "Dropped off", exact: true }).first(),
+    ).toBeDisabled();
+    await dailyPanel.getByRole("button", { name: "Picked up", exact: true }).nth(0).click();
+    await expect(dailyPanel.getByRole("status")).toContainText("could not be confirmed");
+    await expect(dailyPanel.getByRole("button", { name: "Picked up", exact: true })).toHaveCount(0);
+    await dailyPanel.getByRole("button", { name: "Refresh daily journeys", exact: true }).click();
+    await expect(
+      dailyPanel.getByRole("button", { name: "Picked up", exact: true }).nth(0),
+    ).toBeDisabled();
+    assert.equal(
+      dailyWrites.length,
+      1,
+      "lost response recovers committed pickup without repeating it",
+    );
+    await dailyPanel.getByRole("button", { name: "Show route map", exact: true }).click();
+    await expect(dailyPanel.locator(".student-route-preview")).toBeVisible();
+    driverPage.once("dialog", (dialog) => dialog.accept());
+    await dailyPanel.getByRole("button", { name: "Absent", exact: true }).nth(1).click();
+    await expect(dailyPanel.getByText("Status: Absent", { exact: true })).toHaveCount(2);
+    for (const i of [2, 3]) {
+      await dailyPanel.getByRole("button", { name: "Picked up", exact: true }).nth(i).click();
+      await expect(
+        dailyPanel.getByRole("button", { name: "Picked up", exact: true }).nth(i),
+      ).toBeDisabled();
+    }
+    allowed = true;
+    await page.goto("http://127.0.0.1:3027/admin?section=routes");
+    const staffProgress = page.getByRole("region", {
+      name: "School journey progress",
+      exact: true,
+    });
+    await expect(staffProgress.getByText("TEST FLEXIBLE ROUTE", { exact: true })).toBeVisible();
+    await expect(staffProgress.getByText(/Absent/)).toHaveCount(2);
+    for (const width of [320, 414, 1024]) {
+      await driverPage.setViewportSize({ width, height: 896 });
+      await page.setViewportSize({ width, height: 896 });
+      assert.ok(
+        await driverPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        `Daily Driver overflow at ${width}`,
+      );
+      assert.ok(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        `Daily staff overflow at ${width}`,
+      );
+    }
+    await driverPage.setViewportSize({ width: 414, height: 896 });
+    await page.setViewportSize({ width: 414, height: 896 });
+    await dailyPanel.screenshot({ path: path.join(evidence, "driver-daily-active-414.png") });
+    await staffProgress.screenshot({ path: path.join(evidence, "staff-daily-active-414.png") });
+    for (const i of [0, 2, 3]) {
+      await dailyPanel.getByRole("button", { name: "Dropped off", exact: true }).nth(i).click();
+      await expect(
+        dailyPanel.getByRole("button", { name: "Dropped off", exact: true }).nth(i),
+      ).toBeDisabled();
+    }
+    await dailyPanel.getByRole("button", { name: "Finish route", exact: true }).click();
+    await expect(dailyPanel.getByRole("button", { name: "Finish route", exact: true })).toHaveCount(
+      0,
+    );
+    await staffProgress
+      .getByRole("button", { name: "Refresh daily progress", exact: true })
+      .click();
+    await expect(staffProgress.getByText(/ · Finished$/)).toBeVisible();
+    assert.equal(
+      JSON.stringify(routes),
+      assignmentsBeforeDaily,
+      "Daily actions must not change recurring assignments",
+    );
+    assert.equal(calls.length, 2, "No daily action saves a recurring route");
+    await dailyPanel.getByRole("button", { name: "Refresh daily journeys", exact: true }).click();
+    await expect(dailyPanel.getByRole("button", { name: "Start route", exact: true })).toHaveCount(
+      0,
+    );
+    await driverPage.screenshot({
+      path: path.join(evidence, "driver-daily-finished-414.png"),
+      fullPage: true,
+    });
+    // An access failure must clear previously displayed children and controls.
+    dailyReadFails = true;
+    await dailyPanel.getByRole("button", { name: "Refresh daily journeys", exact: true }).click();
+    await expect(dailyPanel.getByRole("status")).toContainText("could not load");
+    await expect(dailyPanel.getByText("TEST FLEXIBLE ROUTE", { exact: true })).toHaveCount(0);
+    dailyReadFails = false;
+    await dailyPanel.getByRole("button", { name: "Refresh daily journeys", exact: true }).click();
+    await expect(dailyPanel.getByText(/ · Finished$/)).toBeVisible();
+    allowed = false;
+    await staffProgress
+      .getByRole("button", { name: "Refresh daily progress", exact: true })
+      .click();
+    await expect(staffProgress.getByRole("status")).toContainText("could not load");
+    await expect(staffProgress.getByText("TEST FLEXIBLE ROUTE", { exact: true })).toHaveCount(0);
+    assert.deepEqual(errors, []);
+    console.log(
+      "PASS: daily start retry, lost committed pickup response recovery, daily map, pickup/drop-off dependency, absent resolution, finish guard, staff progress, revoked clearing, responsive layouts and unchanged recurring assignment.",
+    );
     console.log(
       "PASS: existing Driver app School Routes entry, assigned multi-school stops, willingness persistence without unassignment, and responsive layouts.",
     );
