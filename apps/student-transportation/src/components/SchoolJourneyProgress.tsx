@@ -315,14 +315,16 @@ export function SchoolJourneyProgress({
                         </div>
                       </form>
                     ) : (
-                      <button
-                        type="button"
-                        className="secondary"
-                        disabled={!!draft || correctionBusy}
-                        onClick={() => beginCorrection(j, i)}
-                      >
-                        Correct student status
-                      </button>
+                      <div className="portal-actions">
+                        <button
+                          type="button"
+                          className="secondary"
+                          disabled={!!draft || correctionBusy}
+                          onClick={() => beginCorrection(j, i)}
+                        >
+                          Correct student status
+                        </button>
+                      </div>
                     )
                   ) : null}
                 </li>
