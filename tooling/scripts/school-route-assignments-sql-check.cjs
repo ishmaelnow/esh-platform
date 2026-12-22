@@ -55,6 +55,15 @@ async function main() {
         "utf8",
       ),
     );
+    await db.exec(
+      fs.readFileSync(
+        path.join(
+          __dirname,
+          "../../supabase/migrations/20261222000100_school_daily_journey_staff_corrections.sql",
+        ),
+        "utf8",
+      ),
+    );
     const details = (count = 2) => {
       const students = Array.from({ length: count }, (_, i) => ({
         id: id(100 + i),
@@ -272,6 +281,41 @@ async function main() {
     const staffDay = (await rows("select school_journeys_workspace($1) as data", [id(1)]))[0].data;
     assert.equal(staffDay.length, 1);
     assert.equal(staffDay[0].stop_states[0], "picked_up");
+    assert.deepEqual(staffDay[0].corrections, []);
+    const correctionKey = randomUUID();
+    const correct = (state, reason, rev = 2, key = correctionKey, stop = 0) =>
+      rows("select correct_school_journey_staff($1,$2,$3,$4,$5,$6) as id", [
+        daily,
+        rev,
+        stop,
+        state,
+        reason,
+        key,
+      ]);
+    await assert.rejects(correct("pending", "driver_reported_error", 1), /Journey changed/);
+    await assert.rejects(correct("pending", "free_text"), /valid correction status and reason/);
+    await assert.rejects(correct("pending", "driver_reported_error", 2, randomUUID(), 2), /student pickup/);
+    await actor(12);
+    await assert.rejects(
+      rows("select correct_school_journey_staff($1,2,0,'pending','driver_reported_error',$2)", [daily, randomUUID()]),
+      /staff access required/,
+    );
+    await actor(11);
+    await assert.rejects(
+      rows("select correct_school_journey_staff($1,2,0,'pending','driver_reported_error',$2)", [daily, randomUUID()]),
+      /staff access required/,
+      "a real reviewer from another tenant cannot correct the journey",
+    );
+    await actor(10);
+    assert.equal((await correct("pending", "driver_reported_error"))[0].id, daily);
+    assert.equal((await correct("pending", "driver_reported_error"))[0].id, daily, "lost-response retry is idempotent");
+    await assert.rejects(correct("absent", "driver_reported_error"), /Retry details changed/);
+    const correctedDay = (await rows("select school_journeys_workspace($1) as data", [id(1)]))[0].data;
+    assert.deepEqual(correctedDay[0].stop_states, ["pending", "pending", "pending", "pending"]);
+    assert.equal(correctedDay[0].revision, 3);
+    assert.equal(correctedDay[0].corrections.length, 1);
+    assert.equal(correctedDay[0].corrections[0].pickupStopIndex, 0);
+    assert.equal(correctedDay[0].corrections[0].reasonCode, "driver_reported_error");
     await save(
       { ...dailyDetails, name: "TEST REVISED TOMORROW" },
       { route: dayRoute, rev: 1, state: "archived" },
@@ -285,20 +329,31 @@ async function main() {
     );
     assert.equal(snapshot.driver_profile_id, id(30));
     assert.equal(await start(), daily, "lost start response recovers even after template archive");
-    await update("absent", 1, 2);
+    await update("pickup", 0, 3);
+    await update("absent", 1, 4);
     snapshot = (await rows("select my_school_journeys() as data"))[0].data.journeys[0];
     assert.deepEqual(snapshot.stop_states, ["picked_up", "absent", "pending", "absent"]);
-    await assert.rejects(update("absent", 0, 3), /already recorded/);
-    await assert.rejects(update("finish", null, 3), /Resolve every student/);
-    await update("dropoff", 2, 3);
+    await assert.rejects(update("absent", 0, 5), /already recorded/);
+    await assert.rejects(update("finish", null, 5), /Resolve every student/);
+    await update("dropoff", 2, 5);
     const finishKey = randomUUID();
-    await update("finish", null, 4, finishKey);
-    await update("finish", null, 4, finishKey);
+    await update("finish", null, 6, finishKey);
+    await update("finish", null, 6, finishKey);
     snapshot = (await rows("select my_school_journeys() as data"))[0].data.journeys[0];
     assert.equal(snapshot.state, "completed");
-    assert.equal(snapshot.revision, 5);
+    assert.equal(snapshot.revision, 7);
     assert.ok(snapshot.finished_at);
-    await assert.rejects(update("pickup", 0, 5), /already finished/);
+    await assert.rejects(update("pickup", 0, 7), /already finished/);
+    const finishedAt = snapshot.finished_at;
+    await actor(10);
+    assert.equal((await correct("dropped_off", "late_status_entry", 7, randomUUID(), 1))[0].id, daily);
+    await assert.rejects(correct("pending", "driver_reported_error", 8, randomUUID(), 1), /finished journey/);
+    snapshot = (await rows("select school_journeys_workspace($1) as data", [id(1)]))[0].data[0];
+    assert.equal(snapshot.state, "completed");
+    assert.equal(snapshot.finished_at, finishedAt, "staff correction never reopens a finished journey");
+    assert.deepEqual(snapshot.stop_states, ["picked_up", "picked_up", "dropped_off", "dropped_off"]);
+    assert.equal(snapshot.corrections.length, 2);
+    await actor(12);
     const second = (
       await rows("select start_my_school_journey($1,1,$2) as id", [returnDayRoute, randomUUID()])
     )[0].id;
@@ -333,6 +388,18 @@ async function main() {
     for (const role of ["anon", "authenticated", "service_role"]) {
       await db.exec(`set role ${role}`);
       await assert.rejects(rows("select * from school_daily_events"), /permission denied/);
+      if (role === "authenticated") {
+        await rows("select set_config('request.jwt.claim.sub','',false)");
+        await assert.rejects(
+          rows("select correct_school_journey_staff($1,8,1,'pending','driver_reported_error',$2)", [daily, randomUUID()]),
+          /staff access required/,
+        );
+      } else {
+        await assert.rejects(
+          rows("select correct_school_journey_staff($1,8,1,'pending','driver_reported_error',$2)", [daily, randomUUID()]),
+          /permission denied/,
+        );
+      }
       await assert.rejects(
         rows("select school_daily_audit(null,'started',null)"),
         /permission denied/,
@@ -343,7 +410,7 @@ async function main() {
       (
         await rows("select count(*)::int n from school_daily_events where journey_id=$1", [daily])
       )[0].n,
-      5,
+      8,
     );
     await assert.rejects(
       rows("update school_daily_journeys set details='{}' where journey_id=$1", [daily]),
@@ -416,6 +483,29 @@ async function main() {
           !JSON.stringify(a.metadata).includes("ROAD"),
       ),
     );
+    const correctionEvents = await rows(
+      "select payload from school_daily_events where payload->>'action'='staff_correct'",
+    );
+    assert.equal(correctionEvents.length, 2);
+    assert.ok(
+      correctionEvents.every(
+        (event) =>
+          !JSON.stringify(event.payload).includes("TEST STUDENT") &&
+          !JSON.stringify(event.payload).includes("ROAD"),
+      ),
+    );
+    const correctionAudits = await rows(
+      "select reason,metadata from tenant_audit_events where event_name='school_journey.staff_corrected'",
+    );
+    assert.equal(correctionAudits.length, 2);
+    assert.ok(
+      correctionAudits.every(
+        (event) =>
+          event.reason.includes("status (") &&
+          !JSON.stringify(event.metadata).includes("TEST STUDENT") &&
+          !JSON.stringify(event.metadata).includes("ROAD"),
+      ),
+    );
     await db.exec(`update auth.users set email_confirmed_at=null where id='${id(12)}'`);
     await actor(12);
     await assert.rejects(rows("select my_driver_school_routes()"), /Verified active/);
@@ -433,13 +523,13 @@ async function main() {
       /staff access required/,
     );
     console.log(
-      "PASS: actual assignment and daily-journey migrations; tenant/Driver/anonymous/private-helper denial, verified active identity, one daily route and active Driver/vehicle, retry/revision checks, pickup/absence/drop-off/finish, frozen snapshots, immutable history and privacy-safe audit.",
+      "PASS: actual assignment/daily/correction migrations; cross-tenant reviewer and Driver denial, anonymous/private-helper controls, idempotent and stale-version correction checks, resolved-state correction after finish, immutable events and privacy-safe audit.",
     );
   } finally {
     await db.close();
   }
 }
 main().catch((e) => {
-  console.error(e.message);
+  console.error(e.stack || e.message);
   process.exitCode = 1;
 });

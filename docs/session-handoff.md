@@ -1,8 +1,118 @@
 # Session Handoff
 
-Last updated: 2026-12-12
+## Current checkpoint: staff correction migration applied; application code remains local (2026-12-22)
 
-## Current work: Driver School assignment route map
+Daily School Journeys migration `20261213000100_school_daily_journeys.sql` is recorded as applied
+remotely on 2026-12-21; commit `97caeaede2f9f1c1fb88182a05ed43b305f90fbe` is pushed, with successful
+Driver and Student/School Vercel statuses. Owner reports the existing daily-journey production manual
+acceptance PASS on 2026-12-22: School Admin showed updates after pickup/drop-off of both TEST
+students, and the journey was finished. Exact route and device/browser were not recorded.
+
+The staff-correction migration `20261222000100_school_daily_journey_staff_corrections.sql` was
+applied remotely on 2026-12-22. The read-only dry run listed only this migration, and the subsequent
+read-only linked migration list confirmed it remotely. Student/School UI, types, regression coverage
+and docs remain local and uncommitted, so the production interface does not yet expose the feature.
+Parent tracking remains paused. Finished journeys remain finished and can only be corrected to
+resolved states. Correction reasons are controlled codes; each change uses the existing School
+reviewer predicate, expected revision, idempotent request key, immutable event and tenant audit.
+
+Fresh checks: `node tooling/scripts/school-route-assignments-sql-check.cjs` PASS on the assignment,
+journey and correction migrations in disposable PGlite. Supabase tests PASS (9 files / 62 tests);
+Student colocated tests PASS (16 files / 89 tests). Supabase and Student Transportation lint/typecheck
+PASS. The browser harness passed both env-free production builds, existing route/map regressions,
+daily lifecycle and the correction lost-response retry with one event. These are local fixtures.
+The PGlite test is not a full Supabase migration-chain replay or concurrency test; effective deployed
+function/grant/RLS behavior has not been separately inspected. No production records were read.
+Owner still handles Git push and app deployment. After app deployment, complete the synthetic TEST
+student staff correction acceptance in the manual test.
+
+Existing CI Node/config blockers for commit `97caeae` remain separate: CI failed before tests because
+Capacitor CLI requires Node >=22 while workflow uses Node 20.19, and Supabase CLI 3.7 rejects the
+committed `[inbucket]` configuration. Do not treat that old run as validation of this change.
+
+The detailed entries below are preserved historical evidence, including prior uncommitted notes.
+Their older CURRENT/NEXT instructions are superseded by the current root handoff. Do not repeat
+accepted setup or treat old provider/test/deployment observations as fresh verification.
+
+Last updated: 2026-12-18
+
+## Current checkpoint: daily School journeys authorized; local verification in progress
+
+Owner explicitly said GO to continuing the existing uncommitted daily-journey feature on
+2026-12-18. This supersedes the December 12 next-discussion boundary below. Original ESH workspace,
+main/origin at 3830a1d; accepted production assignment/maps remain the baseline. Preserve all
+unrelated Admin/governance/VPS/config/scripts/snippets work. No Git or deployment action by Codex.
+
+Recovered local implementation: Driver starts a dated journey from its existing assignment,
+records individual pickups/drop-offs or absences, then finishes after every student is resolved.
+Staff sees tenant-scoped daily progress. Frozen route/resource snapshots survive template edits;
+daily events and recurring assignments remain separate. New local migration:
+20261213000100_school_daily_journeys.sql. Remote application is NOT confirmed; do not claim deployed.
+
+Actual isolated migration tests PASS at recovery. Further review, request recovery improvements,
+API/browser regression, scoped lint/types and env-free production builds are in progress.
+Next: complete these checks and update architecture/manual acceptance before owner release.
+No live GPS, parent access, notifications, ordinary bookings/payments, automatic daily generation,
+or shared-fleet reservation system is included. Real transport readiness is not certified by this
+software increment. No production records/settings or populated environment files touched.
+
+Owner runs migration dry-run first and supplies the intended-only result before the real push
+command is provided. Do not repeat accepted route creation, access setup or map acceptance.
+
+## Historical December 12 break guidance (superseded for next work by the checkpoint above)
+
+
+Owner requested a break and this handoff. Workspace confirmed with pwd:
+C:\Users\koshi\esh-platform. This is ORIGINAL ESH, not the independent eFare folder or VPS.
+main matches origin/main at3830a1d. No feature implementation remains outstanding for Driver School
+maps; owner accepted production behavior. Start at the accepted checkpoint immediately below.
+Do not repeat route creation, invitations, tenant setup, address replacement or completed tests.
+
+Current product direction: School transportation is an additional service interface using the
+operator's existing approved fleet and existing Driver app. Yahooemail owns this test fleet;
+ESH Education remains a distinct tenant. Neither is a product or global resource pool. Keep tenant
+isolation; do not merge/move/duplicate resources. Staff manually chooses Driver/vehicle; assignment
+persists until explicitly changed. Student counts and destination schools are flexible. Keep UX
+simple and use customer-supplied requirements; do not reintroduce invented district policy gates.
+
+Resume context: staff https://school.eshapp.com/admin -> existing operator -> School routes;
+Driver https://driver.eshapp.com -> menu School Routes -> existing TEST A ROUTE -> Show route map.
+Owner already confirmed assignment receipt and map. Stop-order suggestions remain optional,
+acceptance changes editor only, and Save persists. Company previews show valid road geometry with
+offset warnings rather than100m rejection. Saved correct addresses stay intact; strict reviewed
+Student workflow remains separate. No ordinary ride booking is created by a School assignment.
+
+Next discussion: agree the next SMALL School-service step before implementing more. Daily route
+execution, pickup/drop-off progress and live tracking are possible future work, not implemented or
+approved as part of map delivery. Whole-platform role-based user manual is a future request only.
+The earlier transient Driver load error was followed by successful route receipt; do not assume
+an unresolved outage. Physical entrance confirmation and exact individual stop-order persistence
+were not separately evidenced. Broad Driver lint still encounters generated native/public JS errors;
+changed-source lint,60 tests and isolated production builds/browser checks passed as recorded below.
+
+Git/deployment/production DB mutations are OWNER-only. No migration for the latest two map features;
+latest repository migration is20261127000100_school_route_assignments.sql (owner applied previously).
+No new DB push required to finish this checkpoint. Preserve unrelated uncommitted Admin settings,
+governance UI, Supabase config, architecture/operations docs and untracked local/VPS recovery scripts,
+SQL and snippets. Do not stage them with this feature or delete them as cleanup. At break, only
+roadmap/handoff acceptance notes from this completed feature remain local/uncommitted. Existing
+unrelated changes remain as shown by git status; no stashing/resetting or branch changes by Codex.
+
+This adds current resume guidance to the EXISTING handoff; older sections below are retained as
+history, with current acceptance superseding their stale NEXT/release-pending instructions.
+
+## Current checkpoint: Driver School assignment map accepted in production
+
+Owner reports "it is working as expected" after release of Driver School maps. Git confirms
+main/origin3830a1d, feat(driver): show maps for assigned school routes. Driver School map hosted
+acceptance PASS by owner report; no further deployment or repeat test needed for this feature.
+The accepted path now includes staff route creation/manual assignment, optional stop-order
+suggestion/save, Driver receipt, and Driver map display. Do not infer daily execution, live student
+tracking or actual entrance verification from map acceptance. Exact per-stop assertions were not
+separately supplied. Next: await owner direction for the next bounded School-service capability;
+daily trip controls/tracking remain future scope, not authorized by this acceptance alone.
+All unrelated uncommitted Admin/VPS/config work preserved. This documentation update is local;
+no application changes, Git mutations, database writes or deployment performed by Codex.
 
 Owner confirms hosted School map now works with offset disclosure and suggestion shows56.7min
 current vs53.0min candidate (pickup SECOND SECOND first). Owner clicked Save; subsequently confirms
@@ -35,9 +145,8 @@ Driver map failure/retry/geometry and167m notice, assignment unchanged, mobile32
 overflow, existing staff maps/suggestions and Driver preference/display regressions.414px screenshot
 visually inspected at tmp/school-assignment-evidence/driver-414.png. Provider basemap is mocked;
 this is not authenticated production map acceptance. Diff whitespace check PASS.
-No production/session/data changes; main/origin0ae0b3c, owner performs all Git/deployment.
-Next scoped release; owner deploys Driver then School Routes -> existing
-TEST A ROUTE -> Show route map. Confirm actual saved order/offset disclosure with assignment intact.
+Release completed by owner as3830a1d; owner subsequently accepted hosted map behavior above.
+No production/session/data changes by Codex; owner performs all Git/deployment.
 The older local/not-deployed states below are historical; owner supplied hosted map/suggestion PASS.
 
 ## Current correction: School preview100m rejection replaced with disclosure

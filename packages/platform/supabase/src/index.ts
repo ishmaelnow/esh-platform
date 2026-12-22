@@ -21,8 +21,11 @@ export {
   readSchoolJourneyDay,
   canRecordSchoolStop,
   schoolJourneyError,
+  schoolJourneyCorrectionError,
+  schoolJourneyCorrectionIsDefinitive,
+  schoolStudentJourneyState,
 } from "./school-journeys";
-export type { SchoolJourney, SchoolJourneyDay } from "./school-journeys";
+export type { SchoolJourney, SchoolJourneyCorrection, SchoolJourneyDay } from "./school-journeys";
 
 export type { Database, Json, Tables, TablesInsert, TablesUpdate } from "./database.types";
 export {

@@ -3,6 +3,9 @@ import {
   canRecordSchoolStop,
   readSchoolJourneys,
   readSchoolJourneyDay,
+  schoolJourneyCorrectionError,
+  schoolJourneyCorrectionIsDefinitive,
+  schoolStudentJourneyState,
   type SchoolJourney,
 } from "./school-journeys";
 const fixture = (): SchoolJourney => ({
@@ -42,6 +45,7 @@ const fixture = (): SchoolJourney => ({
     ],
   },
   stop_states: ["pending", "pending", "pending", "pending"],
+  corrections: [],
 });
 describe("daily school journey projections", () => {
   it("accepts matching snapshots and validates day availability", () => {
@@ -90,5 +94,40 @@ describe("daily school journey projections", () => {
     expect(canRecordSchoolStop(j, 2)).toBe(false);
     j.finished_at = "2026-12-13T11:00:00Z";
     expect(() => readSchoolJourneys([j])).toThrow();
+  });
+  it("validates immutable staff correction history and projects the combined student state", () => {
+    const j = fixture();
+    expect(schoolStudentJourneyState(j, 0)).toBe("pending");
+    j.stop_states = ["picked_up", "pending", "pending", "pending"];
+    expect(schoolStudentJourneyState(j, 0)).toBe("picked_up");
+    j.stop_states = ["picked_up", "pending", "dropped_off", "pending"];
+    expect(schoolStudentJourneyState(j, 0)).toBe("dropped_off");
+    j.corrections = [
+      {
+        revision: 2,
+        pickupStopIndex: 0,
+        state: "picked_up",
+        reasonCode: "driver_reported_error",
+        createdAt: "2026-12-13T12:30:00Z",
+      },
+    ];
+    j.revision = 2;
+    expect(readSchoolJourneys([j])[0]?.corrections).toEqual(j.corrections);
+    expect(() =>
+      readSchoolJourneys([{ ...j, corrections: [{ ...j.corrections[0], pickupStopIndex: 2 }] }]),
+    ).toThrow();
+    expect(() =>
+      readSchoolJourneys([{ ...j, corrections: [{ ...j.corrections[0], reasonCode: "free_text" }] }]),
+    ).toThrow();
+    expect(() =>
+      readSchoolJourneys([{ ...j, corrections: [{ ...j.corrections[0], revision: 3 }] }]),
+    ).toThrow();
+  });
+  it("distinguishes definitive correction denials from uncertain writes", () => {
+    const stale = { message: "Journey changed. Refresh before retrying" };
+    expect(schoolJourneyCorrectionIsDefinitive(stale)).toBe(true);
+    expect(schoolJourneyCorrectionError(stale)).toBe(stale.message);
+    expect(schoolJourneyCorrectionIsDefinitive({ message: "NetworkError" })).toBe(false);
+    expect(schoolJourneyCorrectionError({ message: "NetworkError" })).toContain("result is uncertain");
   });
 });

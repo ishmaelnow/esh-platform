@@ -61,6 +61,24 @@ Tenant audit records only route/journey IDs, revision and optional stop index, n
 addresses or instructions. No notifications, mail, SMS, push, payment or ordinary booking events
 are produced by starting, updating, viewing or finishing a school journey.
 
+## Staff corrections
+
+An admitted School route reviewer can correct one student's combined pickup/drop-off status from
+the daily progress view. The operation requires the current journey revision and one controlled
+reason code: Driver-reported error, staff-verified error, or late status entry. It updates both
+paired stop states together, appends a new immutable `school_daily_events` row, increments the
+journey revision, and writes a tenant audit event without student names, addresses, or free-text
+reason content. The staff projection returns the correction history for that tenant and journey.
+
+Corrections use the same `school_route_reviewer` admission as the existing read-only workspace,
+plus row locking and request-key replay checks. A stale revision fails. Retrying the same request
+returns the committed result; reusing its key with changed correction details fails. For an active
+journey, staff may set the combined state to pending, picked up, dropped off, or absent. A finished
+journey may be corrected only to a resolved state (dropped off or absent); correction never reopens
+the journey or changes its finish time. No cancellation, Driver reassignment, or emergency
+replacement booking is provided. This correction record is an audited operational correction, not
+proof that a physical pickup or handoff occurred.
+
 ## Client recovery and maps
 
 Daily controls use confirmed server state. A failed/uncertain write clears actionable daily data
@@ -91,8 +109,9 @@ native permission or native rebuild is added. Client types include the private r
 
 This increment records daily progress. It does not implement capacity/equipment validation,
 school-contract eligibility, cross-service/ordinary ride-hailing reservations, live location,
-parent access, incidents, handoff-person verification, daily reassignment/cancellation/correction,
-or emergency replacement bookings. Staff remains responsible for operational scheduling and
+parent access, incidents, handoff-person verification, daily reassignment/cancellation,
+or emergency replacement bookings. Daily status correction is provided as described above; journey
+cancellation and reassignment remain excluded. Staff remains responsible for operational scheduling and
 customer requirements; software-test acceptance is not authorization to transport real children.
 No false absence/completion should be used to clear a mistaken or interrupted real journey.
 Recovery controls and actual-device acceptance require a separate bounded follow-up.

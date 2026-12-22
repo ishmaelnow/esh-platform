@@ -16,6 +16,14 @@ export type SchoolJourney = {
   revision: number;
   started_at: string;
   finished_at: string | null;
+  corrections: SchoolJourneyCorrection[];
+};
+export type SchoolJourneyCorrection = {
+  revision: number;
+  pickupStopIndex: number;
+  state: "pending" | "picked_up" | "dropped_off" | "absent";
+  reasonCode: "driver_reported_error" | "school_staff_verified_error" | "late_status_entry";
+  createdAt: string;
 };
 export type SchoolJourneyDay = {
   journeys: SchoolJourney[];
@@ -29,7 +37,7 @@ const date = (v: string) =>
   new Date(v).toISOString().slice(0, 10) === v;
 export function readSchoolJourneys(value: unknown): SchoolJourney[] {
   if (!Array.isArray(value)) throw Error("Daily journeys unavailable. Refresh before retrying.");
-  for (const raw of value as unknown[]) {
+  const journeys = (value as unknown[]).map((raw) => {
     if (
       !object(raw) ||
       [
@@ -94,8 +102,34 @@ export function readSchoolJourneys(value: unknown): SchoolJourney[] {
       )
         throw Error("Daily journeys unavailable. Refresh before retrying.");
     }
-  }
-  return value as SchoolJourney[];
+    const corrections = raw.corrections ?? [];
+    if (!Array.isArray(corrections))
+      throw Error("Daily journeys unavailable. Refresh before retrying.");
+    let lastCorrectionRevision = 1;
+    for (const correction of corrections as unknown[]) {
+      if (
+        !object(correction) ||
+        !Number.isInteger(correction.revision) ||
+        (correction.revision as number) <= lastCorrectionRevision ||
+        (correction.revision as number) > j.revision ||
+        !Number.isInteger(correction.pickupStopIndex) ||
+        (correction.pickupStopIndex as number) < 0 ||
+        j.details.stops[correction.pickupStopIndex as number]?.kind !== "pickup" ||
+        !["pending", "picked_up", "dropped_off", "absent"].includes(String(correction.state)) ||
+        ![
+          "driver_reported_error",
+          "school_staff_verified_error",
+          "late_status_entry",
+        ].includes(String(correction.reasonCode)) ||
+        typeof correction.createdAt !== "string" ||
+        !Number.isFinite(Date.parse(correction.createdAt))
+      )
+        throw Error("Daily journeys unavailable. Refresh before retrying.");
+      lastCorrectionRevision = correction.revision as number;
+    }
+    return { ...j, corrections: corrections as SchoolJourneyCorrection[] };
+  });
+  return journeys;
 }
 export function readSchoolJourneyDay(value: unknown): SchoolJourneyDay {
   if (
@@ -128,6 +162,20 @@ export function canRecordSchoolStop(j: SchoolJourney, index: number) {
     ] === "picked_up"
   );
 }
+export function schoolStudentJourneyState(j: SchoolJourney, pickupIndex: number) {
+  const pickup = j.details.stops[pickupIndex];
+  if (!pickup || pickup.kind !== "pickup") return null;
+  const dropoffIndex = j.details.stops.findIndex(
+    (stop) => stop.studentId === pickup.studentId && stop.kind === "dropoff",
+  );
+  const pickupState = j.stop_states[pickupIndex];
+  const dropoffState = j.stop_states[dropoffIndex];
+  if (pickupState === "absent" && dropoffState === "absent") return "absent" as const;
+  if (pickupState === "pending" && dropoffState === "pending") return "pending" as const;
+  if (pickupState === "picked_up" && dropoffState === "pending") return "picked_up" as const;
+  if (pickupState === "picked_up" && dropoffState === "dropped_off") return "dropped_off" as const;
+  return null;
+}
 export function schoolJourneyError(error: unknown) {
   const message = object(error) && typeof error.message === "string" ? error.message : "";
   const known = [
@@ -149,4 +197,26 @@ export function schoolJourneyError(error: unknown) {
   return known.includes(message)
     ? message
     : "Daily journey action could not be confirmed. Your progress has not been reset; refresh before choosing another action.";
+}
+const schoolJourneyCorrectionErrors = [
+    "School route staff access required",
+    "Daily journey unavailable",
+    "Journey changed. Refresh before retrying",
+    "Choose a valid correction status and reason",
+    "Choose a student pickup to correct",
+    "Student route stops are unavailable",
+    "Student journey status is inconsistent",
+    "Student already has this journey status",
+    "A finished journey can only be corrected to a resolved status",
+    "Retry details changed",
+  ];
+export function schoolJourneyCorrectionIsDefinitive(error: unknown) {
+  const message = object(error) && typeof error.message === "string" ? error.message : "";
+  return schoolJourneyCorrectionErrors.includes(message);
+}
+export function schoolJourneyCorrectionError(error: unknown) {
+  const message = object(error) && typeof error.message === "string" ? error.message : "";
+  return schoolJourneyCorrectionErrors.includes(message)
+    ? message
+    : "Correction result is uncertain. Retry the same correction or refresh before choosing another.";
 }

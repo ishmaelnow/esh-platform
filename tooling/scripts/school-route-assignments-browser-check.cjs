@@ -159,6 +159,9 @@ async function main() {
       allowed = true;
     let journey = null,
       dailyEnabled = false;
+    let correctionResponseFails = true;
+    const correctionKeys = [],
+      correctionResults = new Map();
     let searchFailed = false,
       slowStarted = false;
     let mapRequests = 0,
@@ -303,6 +306,45 @@ async function main() {
         return allowed
           ? r.fulfill({ json: journey ? [journey] : [] })
           : r.fulfill({ status: 403, json: { message: "denied" } });
+      if (name === "correct_school_journey_staff") {
+        const args = r.request().postDataJSON();
+        correctionKeys.push(args.request_value);
+        assert.equal(args.journey_value, journey.journey_id);
+        if (!correctionResults.has(args.request_value)) {
+          assert.equal(args.expected_revision, journey.revision);
+          const pickup = journey.details.stops[args.stop_value];
+          assert.equal(pickup.kind, "pickup");
+          const dropoffIndex = journey.details.stops.findIndex(
+            (stop) => stop.studentId === pickup.studentId && stop.kind === "dropoff",
+          );
+          journey.stop_states[args.stop_value] =
+            args.state_value === "absent"
+              ? "absent"
+              : args.state_value === "dropped_off"
+                ? "picked_up"
+                : args.state_value;
+          journey.stop_states[dropoffIndex] =
+            args.state_value === "absent"
+              ? "absent"
+              : args.state_value === "dropped_off"
+                ? "dropped_off"
+                : "pending";
+          journey.revision++;
+          journey.corrections.push({
+            revision: journey.revision,
+            pickupStopIndex: args.stop_value,
+            state: args.state_value,
+            reasonCode: args.reason_value,
+            createdAt: "2026-12-13T12:30:00Z",
+          });
+          correctionResults.set(args.request_value, journey.journey_id);
+          if (correctionResponseFails) {
+            correctionResponseFails = false;
+            return r.abort();
+          }
+        }
+        return r.fulfill({ json: correctionResults.get(args.request_value) });
+      }
       if (name === "save_school_route") {
         const args = r.request().postDataJSON();
         savedKeys.push(args.request_value);
@@ -572,6 +614,7 @@ async function main() {
         revision: 1,
         started_at: "2026-12-13T12:00:00Z",
         finished_at: null,
+        corrections: [],
       };
       return r.fulfill({ json: journey.journey_id });
     });
@@ -773,6 +816,17 @@ async function main() {
     });
     await expect(staffProgress.getByText("TEST FLEXIBLE ROUTE", { exact: true })).toBeVisible();
     await expect(staffProgress.getByText(/Absent/)).toHaveCount(2);
+    await staffProgress.getByRole("button", { name: "Correct student status" }).nth(1).click();
+    await staffProgress.getByLabel("Corrected student status").selectOption("dropped_off");
+    await staffProgress.getByLabel("Correction reason").selectOption("driver_reported_error");
+    await staffProgress.getByRole("button", { name: "Save correction", exact: true }).click();
+    await expect(staffProgress.getByRole("status")).toContainText("result is uncertain");
+    await staffProgress.getByRole("button", { name: "Retry same correction", exact: true }).click();
+    await expect(staffProgress.getByText(/corrected to Dropped off/)).toBeVisible();
+    assert.equal(correctionKeys.length, 2, "correction retry makes two transport attempts");
+    assert.equal(correctionKeys[0], correctionKeys[1], "uncertain correction retry reuses its key");
+    assert.equal(journey.corrections.length, 1, "uncertain response did not duplicate the correction");
+    await dailyPanel.getByRole("button", { name: "Refresh daily journeys", exact: true }).click();
     for (const width of [320, 414, 1024]) {
       await driverPage.setViewportSize({ width, height: 896 });
       await page.setViewportSize({ width, height: 896 });
@@ -789,6 +843,9 @@ async function main() {
     await page.setViewportSize({ width: 414, height: 896 });
     await dailyPanel.screenshot({ path: path.join(evidence, "driver-daily-active-414.png") });
     await staffProgress.screenshot({ path: path.join(evidence, "staff-daily-active-414.png") });
+    await expect(
+      dailyPanel.getByRole("button", { name: "Finish route", exact: true }),
+    ).toBeDisabled();
     for (const i of [0, 2, 3]) {
       await dailyPanel.getByRole("button", { name: "Dropped off", exact: true }).nth(i).click();
       await expect(
@@ -829,11 +886,11 @@ async function main() {
     await staffProgress
       .getByRole("button", { name: "Refresh daily progress", exact: true })
       .click();
-    await expect(staffProgress.getByRole("status")).toContainText("could not load");
+    await expect(staffProgress.getByText(/Daily progress could not load/)).toBeVisible();
     await expect(staffProgress.getByText("TEST FLEXIBLE ROUTE", { exact: true })).toHaveCount(0);
     assert.deepEqual(errors, []);
     console.log(
-      "PASS: daily start retry, lost committed pickup response recovery, daily map, pickup/drop-off dependency, absent resolution, finish guard, staff progress, revoked clearing, responsive layouts and unchanged recurring assignment.",
+      "PASS: daily start retry, lost committed pickup response recovery, daily map, pickup/drop-off dependency, absent resolution, staff correction audit/retry, finish guard, staff progress, revoked clearing, responsive layouts and unchanged recurring assignment.",
     );
     console.log(
       "PASS: existing Driver app School Routes entry, assigned multi-school stops, willingness persistence without unassignment, and responsive layouts.",

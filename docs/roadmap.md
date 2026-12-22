@@ -1,10 +1,39 @@
 # Product and Platform Roadmap
 
-Current Driver improvement (2026-12-12): owner authorized route map on School assignment cards.
-Local read-only map uses saved stop order, existing assigned-Driver authorization and shared mapping,
+Engineering checkpoint (2026-12-22): the owner reports authenticated production acceptance PASS for
+Daily School Journeys: School Admin showed updated status after pickup and drop-off for both TEST
+students, and the journey was finished. See the current [handoff](../HANDOFF.md) for evidence limits.
+The knowledge-base survey and subsequently authorized [RLS denial-helper correction](engineering/rls-helper-verification.md)
+are also recorded; the helper correction is verified locally (7 tests passed in an isolated foundation
+fixture), with no policy or product scope change. See the [engineering knowledge base](engineering/README.md) and
+[HANDOFF.md](../HANDOFF.md) for repository/release state and
+[the evidence register](engineering/investigation.md) for confirmed gaps. Historical milestone and
+release-gate sections below are retained; they must not override newer source evidence or imply
+that local daily journeys are deployed. No product scope or production state changed in this audit.
+
+Released work (2026-12-21, `97caeae`): Driver starts a dated assignment snapshot, records
+pickups/drop-offs or absences, and finishes only after every student is resolved. Staff sees
+tenant-scoped daily progress. Recurring assignments remain unchanged. Migration
+`20261213000100_school_daily_journeys.sql` is applied; Driver and Student/School Vercel deployment
+statuses succeeded. Owner-reported authenticated production acceptance passed on 2026-12-22; details
+and evidence limits are in `session-handoff.md`. See
+`architecture/school-daily-journeys.md` and `operations/school-daily-journeys-manual-test.md`.
+Live GPS, parent access, cross-service reservations, capacity/contract eligibility, incidents,
+notifications and other exclusions remain separate future scope. Staff-supervised student-status
+corrections are implemented and locally verified as a separate increment, not deployed or
+production-tested; parent tracking remains paused. See the feature architecture and manual test.
+This software increment
+does not establish readiness for actual child transportation. GitHub CI for the release failed
+before test execution because of existing Node/Supabase CLI configuration mismatches. Accepted maps
+need no repeat setup.
+
+Accepted Driver improvement (2026-12-12): owner reports School assignment map working as expected
+after release3830a1d (main/origin confirmed). Read-only map uses saved stop order, assigned-Driver
+authorization and shared mapping,
 with numbered stops, distance/time and road-access warnings. No ordinary ride offers/trip controls,
 new schema or assignment changes. Hosted School map/suggestion PASS; owner saved suggestion and
-confirms Driver receipt. Driver map verification/release checkpoint is in session-handoff.md.
+confirms Driver receipt and hosted map. Daily execution/live tracking remain future scope.
+Current checkpoint is in session-handoff.md; no repeated release/setup required.
 
 Current correction (2026-12-11): owner authorized fixing the100m company School preview rejection.
 Local maps/suggestions now retain valid route geometry with stop-specific road-offset disclosure;

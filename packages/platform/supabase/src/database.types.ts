@@ -2676,6 +2676,7 @@ export type Database = {
       my_driver_school_routes: { Args: Record<PropertyKey, never>; Returns: Json }
       my_school_journeys: { Args: Record<PropertyKey, never>; Returns: Json }
       school_journeys_workspace: { Args: {t:string;service_date_value?:string|null}; Returns: Json }
+      correct_school_journey_staff: { Args: {journey_value:string;expected_revision:number;stop_value:number;state_value:string;reason_value:string;request_value:string}; Returns: string }
       start_my_school_journey: { Args: {route_value:string;expected_revision:number;request_value:string}; Returns: string }
       update_my_school_journey: { Args: {journey_value:string;expected_revision:number;action_value:string;stop_value:number|null;request_value:string}; Returns: string }
       set_my_school_route_willingness: { Args: { enabled_value: boolean }; Returns: boolean }
