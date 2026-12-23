@@ -714,6 +714,12 @@ passwordless invitation acceptance, public feed exposure, member profiles, groun
 and Admin-managed starter information are implemented; the mobile-first public Community redesign
 is the current rollout**.
 
+December 22 local correction restores the member sign-in entrance at `app.community.eshapp.com`
+while preserving the public design at `community.eshapp.com`. It waits for hostname resolution
+before member admission, keeps explicit product entry, and retains web/native email-link callback
+destinations with one success notice. This is an app-only change; owner deployment and hosted/device
+acceptance are pending. See [public entry acceptance](operations/community-public-entry-manual-test.md).
+
 Community is the second product domain built on ESH Platform. It is an independently operated,
 tenant-enabled product that reuses platform identity, tenant membership, capabilities, RLS, audit,
 maps, storage, and notification delivery without depending on Rider or Driver business identities.

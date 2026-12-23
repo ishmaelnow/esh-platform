@@ -5,6 +5,18 @@ manual acceptance.
 
 ## Objective and checkpoint
 
+Current objective: restore Community's public/member entrance separation, explicitly authorized by
+the owner on 2026-12-22 after review of rollback commit `86b123d`. Local code preserves the public
+design at `community.eshapp.com`, restores member email-link sign-in at `app.community.eshapp.com`,
+waits for hostname resolution before admission/native listeners, and shows one success notice.
+Web callbacks remain on their originating host; native callbacks retain the Community custom scheme.
+Existing server admission and explicit product-session entry remain unchanged. No migration or new
+environment setting is introduced. Owner commit/deployment and hosted/device acceptance are pending.
+See [public entry architecture](docs/architecture/community-public-entry.md) and
+[acceptance](docs/operations/community-public-entry-manual-test.md). Local verification is recorded below.
+
+## Previous School release checkpoint
+
 Daily School Journeys was released in commit `97caeae` on 2026-12-21. Driver records daily pickup,
 drop-off, absence and finish against an existing assignment; School staff sees progress. Migration
 `20261213000100_school_daily_journeys.sql` is applied remotely and linked history confirms it.
@@ -13,11 +25,14 @@ authenticated production manual acceptance PASS on 2026-12-22: School Admin show
 after pickup and drop-off for both TEST students; the journey was then finished and confirmed. Exact
 device/browser and route identifiers were not recorded.
 
-Current objective: implement staff-supervised corrections for a student's paired daily status.
-Migration `20261222000100_school_daily_journey_staff_corrections.sql` was applied remotely on
-2026-12-22 after the dry run listed only that migration; the linked migration list then confirmed
-it. Student/School UI changes remain local and uncommitted, so the production interface does not
-yet expose the feature. The RPC uses existing School reviewer admission, expected
+School staff corrections are implemented in commit `e1db592` (`Add School daily journey staff
+corrections`). The owner reports `main` was pushed to `origin/main` on 2026-12-22. The subsequent
+button-spacing correction is committed as `fa9026d`; local Git now shows that HEAD matching the
+recorded `origin/main` (no fetch or provider deployment verification during this task). Migration
+`20261222000100_school_daily_journey_staff_corrections.sql` was applied remotely on 2026-12-22;
+the dry run listed only that migration and the linked migration list confirmed it afterward. The
+Vercel deployment for this commit and production correction acceptance have not been verified.
+The RPC uses existing School reviewer admission, expected
 revisions, idempotent request keys, controlled reason codes, append-only events and tenant audit.
 Finished journeys remain finished and cannot be corrected to pending. Parent tracking remains
 paused. Current source and boundaries are in [the architecture](docs/architecture/school-daily-journeys.md)
@@ -29,29 +44,48 @@ as separate local work. Review migration history, effective schema, later patche
 dependent applications and security requirements before changing any migration; use existing
 regressions and state any coverage gap. See [repository instructions](AGENTS.md#implementation-and-security-conventions),
 [database migration discipline](docs/engineering/database.md#migration-and-type-discipline), and
-[security-test evidence](docs/engineering/security-test-remediation.md). No Git mutation, app
-deployment or production correction test was performed for this increment; unrelated worktree
-changes remain preserved. The migration command reported successful application; no application
-records were read.
+[security-test evidence](docs/engineering/security-test-remediation.md). Unrelated worktree changes
+remain preserved and uncommitted. No production application records were read.
 
 ## Repository state and preserved work
 
-- Branch `main`, pushed HEAD `97caeaede2f9f1c1fb88182a05ed43b305f90fbe`; push completed to
-  `origin/main`.
+- Branch `main`, HEAD `fa9026d` (`fix(school): add spacing around student correction button`),
+  matching locally recorded `origin/main`. Community entrance work remains uncommitted.
 - A large pre-existing worktree includes daily School journeys, Admin/governance work, local/VPS
   tooling, configuration and documentation. All unrelated edits were preserved. The worktree also
   contained earlier RLS helper changes; these are part of the preserved security work.
 - Separately preserved local security work touches root package scripts/lockfile, security SQL assertions,
   feature test SQL and runners, new two-tenant fixtures, regression/aggregate runners and engineering
   docs. These files were excluded from the School journey commit.
-- Latest committed migration is `20261213000100_school_daily_journeys.sql`; latest remotely applied
-  migration is `20261222000100_school_daily_journey_staff_corrections.sql`. The latter file remains
-  local/uncommitted while the database migration itself is applied.
+- Latest committed and remotely applied migration is
+  `20261222000100_school_daily_journey_staff_corrections.sql`.
 - The owner reports using TEST students for production acceptance. Codex did not access production
   records or populated environment files. The SQL regression used its disposable in-memory PGlite
   fixture; the separately authorized migration was applied remotely.
 
-## Verification observed
+## Community verification observed (2026-12-22)
+
+- From `apps/community`, `node ../../node_modules/vitest/vitest.mjs run src/lib`: PASS,
+  5 files / 14 tests. The baseline had 9 passing tests and one stale web-only callback assertion;
+  web, preview, localhost and native callback destinations now have explicit checks.
+- `node tooling/scripts/community-entry-browser-check.cjs`: PASS, including an env-free Community
+  production build, both host entrances at 320/414/1280px, cached-session public isolation, Sign in
+  navigation, single success notice, email failure/retry, web callback/error, explicit entry/denial,
+  sign-out, unrelated-product denial/session clearing, and simulated native redirect destination.
+  No page errors or unhandled/live requests. Auth/data are intercepted fixtures, not database proof.
+- `node node_modules/typescript/bin/tsc --noEmit -p apps/community/tsconfig.json`: PASS.
+  `node node_modules/eslint/bin/eslint.js apps/community/src/app/page.tsx apps/community/src/lib/auth-redirect.ts apps/community/src/lib/invitation-callback.test.ts`:
+  PASS with two existing image warnings and the root-run pages-directory advisory.
+  `node --check tooling/scripts/community-entry-browser-check.cjs`: PASS.
+- `node node_modules/vitest/vitest.mjs run apps/student-transportation/src`: PASS, 16 files / 89 tests.
+- `node tooling/scripts/tenant-foundation-rls-check.cjs`: PASS, 7 tests in its network-disabled
+  disposable PostgreSQL 17.6 fixture; container stopped/removed and tmpfs database discarded.
+- Browser/server stopped; ignored `.cache/community-entry-check-*` build snapshots remain.
+  No production records, populated environment files, mail, invitations or database mutations.
+  No Git mutations or deployment by Codex. Physical Android/iOS, hosted Auth/provider settings,
+  Community full-chain database authorization and production acceptance were not tested.
+
+## Previous School verification (not rerun for Community)
 
 - `node tooling/scripts/school-route-assignments-sql-check.cjs`: PASS; isolated PGlite migration
   fixture exercises the recurring assignment and daily journey lifecycle, access denials, retries,
@@ -86,11 +120,12 @@ records were read.
 
 ## Next action
 
-The correction migration is applied. Next, the owner can push the reviewed code and deploy the
-Student/School application, then run the documented correction acceptance with synthetic TEST
-students. Do not treat the database migration alone as production feature availability. Separately
-fix the existing CI Node/config blockers before relying on GitHub CI. Preserve unrelated
-Admin/security/VPS/configuration work. For any later migration, follow
+Local Community entrance verification is complete. Owner reviews, commits and deploys the scoped
+app/test/documentation changes. Follow the public entry acceptance
+using existing TEST memberships; no new invitation or database push is required. Hosted mail,
+redirect configuration and installed Android/iOS acceptance are unverified. Preserve all unrelated
+Admin/security/VPS/configuration work. School staff-correction deployment and TEST acceptance remain
+separate outstanding checks; its database migration is already applied. For later migrations follow
 [database engineering](docs/engineering/database.md).
 
 `docs/session-handoff.md` retains older detailed evidence and unrelated local work. Its older NEXT

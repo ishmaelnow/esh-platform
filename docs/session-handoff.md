@@ -1,6 +1,36 @@
 # Session Handoff
 
-## Current checkpoint: staff correction migration applied; application code remains local (2026-12-22)
+## Current checkpoint: Community entrance correction locally verified (2026-12-22)
+
+Owner authorized restoring the documented public/member domain separation after reviewing the
+Community rollback. Local source preserves the public design at `community.eshapp.com`, restores
+email-link sign-in at `app.community.eshapp.com`, waits for hostname resolution before member
+admission/native listeners, and shows one success notice. The member entrance links back to public
+browsing/membership requests. Web/native callback destinations and explicit server-authorized product
+entry remain intact. No migration, dependency, new environment variable or provider change.
+
+Source baseline: `main` at `fa9026d`, matching locally recorded `origin/main` without a fetch.
+This includes the School correction-button spacing commit. Community changes remain uncommitted;
+unrelated Admin/security/VPS/configuration/documentation work is preserved. Owner release remains next.
+
+Fresh local verification: Community unit tests PASS (5 files / 14 tests); browser harness PASS,
+including its env-free production build, 320/414/1280px public/member layouts, public isolation with
+cached Auth, Sign in navigation, one success notice, email failure/retry, web callback/error,
+explicit product entry/denial, sign-out, unrelated-product denial/session clearing and simulated
+native redirect destination. No page errors or live requests. Community typecheck PASS; targeted
+lint PASS with two pre-existing image warnings and root-run pages-directory advisory. Student
+colocated tests PASS (16 files / 89 tests); foundation disposable PostgreSQL regression PASS (7 tests).
+Exact commands and limits are in [HANDOFF](../HANDOFF.md#community-verification-observed-2026-12-22).
+
+Cleanup: browser/server stopped; foundation container removed and tmpfs discarded. Ignored
+`.cache/community-entry-check-*` build snapshots remain. No production records or populated
+environment files read; no mail/invitations, production changes, Git mutation or deployment.
+These fixtures do not verify Community database policies, hosted Auth settings, real email delivery
+or installed-device links. Next: owner commit/deployment, then
+[existing TEST-member acceptance](operations/community-public-entry-manual-test.md).
+School correction deployment/acceptance remains separately unverified; its migration is already applied.
+
+## Previous School checkpoint: staff corrections pushed; app deployment unverified (2026-12-22)
 
 Daily School Journeys migration `20261213000100_school_daily_journeys.sql` is recorded as applied
 remotely on 2026-12-21; commit `97caeaede2f9f1c1fb88182a05ed43b305f90fbe` is pushed, with successful
@@ -9,9 +39,10 @@ acceptance PASS on 2026-12-22: School Admin showed updates after pickup/drop-off
 students, and the journey was finished. Exact route and device/browser were not recorded.
 
 The staff-correction migration `20261222000100_school_daily_journey_staff_corrections.sql` was
-applied remotely on 2026-12-22. The read-only dry run listed only this migration, and the subsequent
-read-only linked migration list confirmed it remotely. Student/School UI, types, regression coverage
-and docs remain local and uncommitted, so the production interface does not yet expose the feature.
+applied remotely on 2026-12-22. The dry run listed only this migration and the subsequent linked
+migration list confirmed it remotely. Owner reports commit `e1db592` was pushed to `origin/main`;
+local `main` matches its upstream. Vercel deployment and production correction acceptance are not
+verified, so feature availability is unknown.
 Parent tracking remains paused. Finished journeys remain finished and can only be corrected to
 resolved states. Correction reasons are controlled codes; each change uses the existing School
 reviewer predicate, expected revision, idempotent request key, immutable event and tenant audit.
@@ -23,8 +54,9 @@ PASS. The browser harness passed both env-free production builds, existing route
 daily lifecycle and the correction lost-response retry with one event. These are local fixtures.
 The PGlite test is not a full Supabase migration-chain replay or concurrency test; effective deployed
 function/grant/RLS behavior has not been separately inspected. No production records were read.
-Owner still handles Git push and app deployment. After app deployment, complete the synthetic TEST
-student staff correction acceptance in the manual test.
+After verifying Vercel deployment for `e1db592`, complete the synthetic TEST-student staff
+correction acceptance in the manual test. The next work objective is the Community app: recover its
+current scope from the roadmap and architecture/session documents before selecting implementation.
 
 Existing CI Node/config blockers for commit `97caeae` remain separate: CI failed before tests because
 Capacitor CLI requires Node >=22 while workflow uses Node 20.19, and Supabase CLI 3.7 rejects the
